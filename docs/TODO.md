@@ -17,16 +17,16 @@ spec/plan 见 `docs/superpowers/`。TDD。
 - [x] Task 1 脚手架 + 配置 + GPL + 署名 + gitignore + README + AGENTS/CLAUDE + docs。
 - [x] Task 2 `types.ts` + `errors.ts classifyPobError` + 测试（15/15）。
 - [x] Task 3 `discoverPob.ts` + 测试（24 total）。
-- [ ] Task 4 `pobArgs.ts` + 测试。
-- [ ] Task 5 `pobEnv.ts`（白名单/注入/`POB_RUNTIME_DIR`）+ 测试。
-- [ ] Task 6 `redact.ts`（secret 脱敏）+ 测试。
-- [ ] Task 7 `runtimeDirs.ts`（Windows per-user）+ 测试。
-- [ ] Task 8 `parsePobResult.ts` + 测试。
-- [ ] Task 9 `ProcessRunner.ts` 接口。
-- [ ] Task 10 `PobSidecar.run`（json/timeout/cancel/并发/脱敏/env）+ 测试（fake）。
-- [ ] Task 11 `PobSidecar` bootstrap/status/version/lang/shutdownDaemon + 测试。
-- [ ] Task 12 `nodeProcessRunner.ts`（真 child_process；语法；真机 smoke 待联网）。
-- [ ] Task 13 Electron main + preload + renderer + IPC + 单实例 + safeStorage 预留（语法；`npm install/typecheck/start/dist` 待联网）。
+- [x] Task 4 `pobArgs.ts` + 测试。
+- [x] Task 5 `pobEnv.ts` + 测试。
+- [x] Task 6 `redact.ts` + 测试。
+- [x] Task 7 `runtimeDirs.ts` + 测试。
+- [x] Task 8 `parsePobResult.ts` + 测试。
+- [x] Task 9 `ProcessRunner.ts` 接口。
+- [x] Task 10 `PobSidecar.run` + 测试（fake）。
+- [x] Task 11 `PobSidecar` lifecycle + 测试。
+- [x] Task 12 `nodeProcessRunner.ts`（真 spawn 测试 `node`）。
+- [~] Task 13 Electron main + preload + renderer + IPC + 单实例 + safeStorage + `stopPobDaemon`（代码 + `node --check`；**真机 `npm install/typecheck/start/dist` 待联网**）。
 - [ ] 最终整分支 review + 修复 + verification-before-completion + finishing-a-development-branch。
 
 ## 子项目 2：登录与会话（易刷参考）（后续）

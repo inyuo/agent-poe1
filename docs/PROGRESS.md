@@ -4,13 +4,13 @@
 
 ## 当前节点
 
-**子项目 1，Task 1 done + Task 2 done（`types.ts`+`errors.ts classifyPobError`, `npm test` 15/15）；下一步 Task 3。** 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
+**子项目 1：Task 1–12 done + Task 13 code+syntax；`npm test` **94/94**；`node --check` ok；最终 review 进行中；**Task 13 真机 + `git push` 待联网/凭证**。** 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
 
 ## 子项目总览
 
 | # | 子项目 | 状态 |
 |---|---|---|
-| 1 | 应用壳 + pob sidecar（Windows Electron + `pob` + 安全 + 打包） | 进行中（Task 1–2 done；3–13 待；见 `docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`） |
+| 1 | 应用壳 + pob sidecar（Windows Electron + `pob` + 安全 + 打包） | 进行中（Task 1–12 done + Task13 syntax；最终 review；见 `docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`） |
 | 2 | 登录与会话（**易刷参考** + pob4agents 登录态；POESESSID/POE_COOKIE/POE_CN_*；安全存储；只读） | 未开始；**本环境无法核实易刷具体实现** |
 | 3 | 构筑导入 + `pob compare` 三基线 + 缺口 + `pob weights` | 未开始 |
 | 4 | 天赋树 `pob tree *` | 未开始 |
