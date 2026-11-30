@@ -5,7 +5,7 @@
 ## 你在哪
 
 - 项目根：`agent-poe1/`（GPL-3.0-or-later；Electron+TS；Windows 目标）。
-- **当前子项目**：1（应用壳 + pob sidecar）。**当前节点**：Task 1–12 done + Task13（Electron）code+syntax；`npm test` 94/94；**最终整分支 review 进行中**；**Task13 真机 + `git push` 待联网/凭证**。
+- **当前子项目**：1（应用壳 + pob sidecar）。**当前节点**：Task 1–12 done + Task13（Electron）code+syntax；`npm test` 94/94；**最终整分支 review：With fixes（无 Critical；Important#1–#6 已 TDD 修复；minors deferred）**；**Task13 真机 + `git push` 待联网/凭证**。
 - spec：`docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`。
 - plan：`docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`（checkbox；**权威执行**）。
 - 参考项目本体：`../pob4agents-main/`（pob4agents，**不要改它**）。

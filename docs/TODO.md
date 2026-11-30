@@ -27,7 +27,8 @@ spec/plan 见 `docs/superpowers/`。TDD。
 - [x] Task 11 `PobSidecar` lifecycle + 测试。
 - [x] Task 12 `nodeProcessRunner.ts`（真 spawn 测试 `node`）。
 - [~] Task 13 Electron main + preload + renderer + IPC + 单实例 + safeStorage + `stopPobDaemon`（代码 + `node --check`；**真机 `npm install/typecheck/start/dist` 待联网**）。
-- [ ] 最终整分支 review + 修复 + verification-before-completion + finishing-a-development-branch。
+- [x] 最终整分支 review（With fixes；无 Critical；Important#1–#6 TDD 修复；106/106）+ verification-before-completion。
+- [ ] finishing-a-development-branch + 联网机器 `npm install/typecheck/start/dist` + `git push`。
 
 ## 子项目 2：登录与会话（易刷参考）（后续）
 
