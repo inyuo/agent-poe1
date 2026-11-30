@@ -47,3 +47,18 @@ export function redactEnv(env: Record<string, string | undefined>): Record<strin
   }
   return out;
 }
+
+/** 递归脱敏 JSON 值：secret 环境键→***；字符串叶子 `redactSecrets`；不 mutate。 */
+export function redactJsonValue(value: unknown, secrets: readonly string[]): unknown {
+  if (typeof value === 'string') return redactSecrets(value, secrets);
+  if (Array.isArray(value)) return value.map((v) => redactJsonValue(v, secrets));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (SECRET_ENV_KEYS.includes(k)) { out[k] = MASK; continue; }
+      out[k] = redactJsonValue(v, secrets);
+    }
+    return out;
+  }
+  return value;
+}

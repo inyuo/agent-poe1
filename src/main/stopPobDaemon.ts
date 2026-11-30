@@ -16,7 +16,8 @@ export async function stopPobDaemon(runtimeDir: string): Promise<void> {
     const state = JSON.parse(raw) as DaemonState;
     const port = state.port;
     const token = state.token;
-    if (!port || !token) return;
+    if (typeof token !== 'string' || token === '') return;
+    if (typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65535) return;
 
     const body = Buffer.from(JSON.stringify({ action: 'stop', params: {} }), 'utf8');
     await new Promise<void>((resolve) => {
@@ -32,7 +33,7 @@ export async function stopPobDaemon(runtimeDir: string): Promise<void> {
             'X-PoB-Token': token,
           },
         },
-        (res) => { res.resume(); res.on('end', () => resolve()); },
+        (res) => { res.resume(); res.on('error', () => resolve()); res.on('end', () => resolve()); },
       );
       req.on('error', () => resolve());
       req.setTimeout(5000, () => { req.destroy(); resolve(); });

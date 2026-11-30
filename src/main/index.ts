@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { PobSidecar } from '../core/PobSidecar.ts';
 import { discoverPob, defaultExeNames } from '../core/discoverPob.ts';
-import { resolvePobRuntimeDir } from '../core/runtimeDirs.ts';
+import { pobRuntimeDirFor } from '../core/runtimeDirs.ts';
 import type { Platform } from '../core/types.ts';
 import { NodeProcessRunner } from './nodeProcessRunner.ts';
 import { registerPobIpc } from './ipc.ts';
@@ -54,13 +54,9 @@ async function onReady(): Promise<void> {
     });
   });
 
-  // per-user runtime dir（不写安装目录/仓库/Program Files）
+  // per-user runtime dir（不写安装目录/仓库/Program Files）；用 Electron appData，不用 process.env.APPDATA；不做 startsWith。
   const appData = app.getPath('appData');
-  pobRuntimeDir = resolvePobRuntimeDir(process.env, platform, app.getPath('home'), APP_NAME);
-  // appData 兜底
-  if (!pobRuntimeDir.startsWith(appData)) {
-    pobRuntimeDir = join(appData, APP_NAME, 'pob-runtime');
-  }
+  pobRuntimeDir = pobRuntimeDirFor(appData, APP_NAME, platform);
 
   // 发现 pob sidecar
   const bundled = [

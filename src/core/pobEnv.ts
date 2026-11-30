@@ -67,9 +67,11 @@ export function buildPobEnv(
     if (POB_SET.has(k) || SYS_SET.has(k)) out[k] = v;
   }
 
-  // secrets：显式注入（不从 base 来，不被 overrides 影响），空串忽略
+  // secrets：**仅允许 SECRET_ENV_KEYS 键**，显式注入；不从 base 来；不可覆盖系统键/POB_*；不能注入任意键；空串/空白忽略
   for (const [k, v] of Object.entries(secrets)) {
     if (v == null) continue;
+    if (!SECRET_SET.has(k)) continue;        // 只注入 secret 键
+    if (SYS_SET.has(k) || POB_SET.has(k)) continue; // 不覆盖系统/POB 键
     if (v.trim() === '') continue;
     out[k] = v;
   }

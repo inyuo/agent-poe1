@@ -48,3 +48,10 @@ test('trailing separators on bases are normalized', () => {
     'C:\\Users\\me\\AppData\\Roaming\\agent-poe1',
   );
 });
+
+test('pobRuntimeDirFor per-user under appData + appName + pob-runtime; not Program Files', async () => {
+  const { pobRuntimeDirFor } = await import('../../src/core/runtimeDirs.ts');
+  assert.equal(pobRuntimeDirFor('C:\\Users\\me\\AppData\\Roaming', 'agent-poe1', 'win32'), 'C:\\Users\\me\\AppData\\Roaming\\agent-poe1\\pob-runtime');
+  assert.ok(!/Program Files/i.test(pobRuntimeDirFor('C:\\Users\\me\\AppData\\Roaming', 'agent-poe1', 'win32')));
+  assert.equal(pobRuntimeDirFor('/home/me/.config', 'agent-poe1', 'linux'), '/home/me/.config/agent-poe1/pob-runtime');
+});

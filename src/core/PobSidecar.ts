@@ -92,7 +92,7 @@ export class PobSidecar {
 
     const args = buildPobArgs(command, { json: opts.json ?? true, extra: opts.extraArgs });
     const env = this.buildEnv(opts.extraEnv);
-    const secrets = this.secretsFn();
+    const secrets = unionSecrets(this.secretsFn(), this.secretsEnv);
 
     await this.acquire();
     try {
@@ -141,11 +141,14 @@ export class PobSidecar {
       const timer = setTimeout(() => {
         killReason = 'timeout';
         try { proc.kill(); } catch { /* ignore */ }
+        // 不依赖 kill 之后是否 emit 'close'；直接 finish（settled 防止后续 close 重复）。
+        finish({ ok: false, exitCode: null, error: { kind: 'timeout', message: redactSecrets('pob timed out', secrets), stderr: redactSecrets(stderr, secrets) } });
       }, timeoutMs);
 
       const onAbort = (): void => {
         killReason = 'cancelled';
         try { proc.kill(); } catch { /* ignore */ }
+        finish({ ok: false, exitCode: null, error: { kind: 'cancelled', message: redactSecrets('pob cancelled', secrets), stderr: redactSecrets(stderr, secrets) } });
       };
       if (opts.signal) opts.signal.addEventListener('abort', onAbort, { once: true });
 
@@ -224,7 +227,7 @@ export class PobSidecar {
 
 function rawResult<T>(stdout: string, stderr: string, code: number | null, secrets: string[]): PobResult<T> {
   const ok = code === 0;
-  if (ok) return { ok: true, exitCode: code, data: stdout as unknown as T };
+  if (ok) return { ok: true, exitCode: code, data: redactSecrets(stdout, secrets) as unknown as T };
   const kind = classifyPobError(code ?? 1, stderr, stdout);
   return { ok: false, exitCode: code, error: { kind, message: redactSecrets(`pob exited ${code}`, secrets), stderr: redactSecrets(stderr, secrets), exitCode: code } };
 }
@@ -235,4 +238,9 @@ function spawnErrorToResult<T>(err: unknown, secrets: string[]): PobResult<T> {
   const msg = e instanceof Error ? e.message : String(err);
   const kind = code === 'ENOENT' || /ENOENT/.test(msg) ? 'not-found' : 'spawn-error';
   return { ok: false, exitCode: null, error: { kind, message: redactSecrets(msg, secrets) } };
+}
+
+function unionSecrets(fromFn: readonly string[], fromEnv: Record<string,string>): string[] {
+  const vals = [...fromFn, ...Object.values(fromEnv)];
+  return [...new Set(vals.filter((v) => typeof v === 'string' && v.trim() !== '').map((v) => v))];
 }

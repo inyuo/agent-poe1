@@ -1,6 +1,6 @@
 import type { PobResult } from './types.ts';
 import { classifyPobError } from './errors.ts';
-import { redactSecrets } from './redact.ts';
+import { redactSecrets, redactJsonValue } from './redact.ts';
 
 /**
  * 解析 `pob ... --json` 输出。纯函数。
@@ -36,7 +36,7 @@ export function parsePobStdout(
   if (trimmed === '') return { ok: true, exitCode, data: undefined };
 
   const parsed = tryParseJson(trimmed);
-  if (parsed.ok) return { ok: true, exitCode, data: parsed.value };
+  if (parsed.ok) return { ok: true, exitCode, data: redactJsonValue(parsed.value, sec) };
 
   return {
     ok: false,

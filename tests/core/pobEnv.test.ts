@@ -90,3 +90,26 @@ test('pobRuntimeDir per-user under appData + appName + pob-runtime', () => {
   assert.equal(pobRuntimeDir('C:\\Users\\me\\AppData\\Roaming', 'agent-poe1', 'win32'), 'C:\\Users\\me\\AppData\\Roaming\\agent-poe1\\pob-runtime');
   assert.equal(pobRuntimeDir('/home/me/.config', 'agent-poe1', 'linux'), '/home/me/.config/agent-poe1/pob-runtime');
 });
+
+// ---- final review fixes (Important #1) ----
+test('secrets can only inject secret keys, not arbitrary keys or system keys', () => {
+  const out = buildPobEnv({ PATH: 'C:\\bin' }, {}, { EVIL: 'x', PATH: 'evil', FOO: '1', POB_LANG: 'en' });
+  assert.equal(out.EVIL, undefined);
+  assert.equal(out.FOO, undefined);
+  assert.equal(out.POB_LANG, undefined);      // POB_* 不经 secrets 注入（仅 SECRET_ENV_KEYS）
+  assert.equal(out.PATH, 'C:\\bin');          // 不被 secrets 覆盖
+});
+
+test('secrets cannot override system keys like PATH/SYSTEMROOT', () => {
+  const out = buildPobEnv({ SYSTEMROOT: 'C:\\Windows' }, {}, { SYSTEMROOT: 'evil', PATH: 'evil' });
+  assert.equal(out.SYSTEMROOT, 'C:\\Windows');
+  assert.notEqual(out.PATH, 'evil');
+});
+
+test('secret keys can be injected via secrets (SECRET_ENV_KEYS)', () => {
+  const out = buildPobEnv({}, {}, { POESESSID: 's', POE_COOKIE: 'c', POE_CN_SESSID: 'cn', POE_CN_COOKIE: 'cnc' });
+  assert.equal(out.POESESSID, 's');
+  assert.equal(out.POE_COOKIE, 'c');
+  assert.equal(out.POE_CN_SESSID, 'cn');
+  assert.equal(out.POE_CN_COOKIE, 'cnc');
+});

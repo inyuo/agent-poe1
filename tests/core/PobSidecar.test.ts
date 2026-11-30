@@ -177,3 +177,21 @@ test('invalid-json when exit 0 but not JSON', async () => {
   const r = await sc.run(['status']);
   assert.equal(r.error?.kind, 'invalid-json');
 });
+
+// ---- final review fixes ----
+test('Important#2: injected secretsEnv is auto-added to redaction', async () => {
+  const runner = new FakeRunner({ stderr: 'boom zzz', exitCode: 1 });
+  const sc = new PobSidecar({ exePath: EXE, runner, env: {}, secretsEnv: { POESESSID: 'zzz' } });
+  const r = await sc.run(['load', 'x']);
+  assert.ok(!String(r.error?.stderr).includes('zzz'));   // 注入 secret 也脱敏
+  assert.ok(!runner.calls[0]!.args.includes('zzz'));     // 不进 args
+});
+
+test('Important#3: success data is redacted', async () => {
+  const runner = new FakeRunner({ stdout: '{"POESESSID":"zzz","x":1}', exitCode: 0 });
+  const sc = new PobSidecar({ exePath: EXE, runner, env: {}, secretsEnv: { POESESSID: 'zzz' } });
+  const r = await sc.run(['status']);
+  assert.equal(r.ok, true);
+  assert.ok(!JSON.stringify(r.data).includes('zzz'));
+  assert.equal((r.data as any).POESESSID, '***');
+});

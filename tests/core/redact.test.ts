@@ -53,3 +53,18 @@ test('redactEnv masks secret keys, keeps others, no mutation', () => {
   assert.equal(out.OTHER, 'x');
   assert.equal(JSON.stringify(env), snap);
 });
+
+// ---- final review fixes (Important #2/#3) ----
+test('redactJsonValue redacts secret values + secret keys recursively, no mutation', async () => {
+  const { redactJsonValue } = await import('../../src/core/redact.ts');
+  const data = { name: 'ok', POESESSID: 'zzz', nested: { x: 'leak-me', list: ['a', 'leak-me'] }, keep: 1 };
+  const snap = JSON.stringify(data);
+  const out = redactJsonValue(data, ['leak-me']);
+  assert.equal((out as any).POESESSID, '***');
+  assert.equal((out as any).nested.x, '***');
+  assert.equal((out as any).nested.list[1], '***');
+  assert.equal((out as any).nested.list[0], 'a');
+  assert.equal((out as any).name, 'ok');
+  assert.equal((out as any).keep, 1);
+  assert.equal(JSON.stringify(data), snap);
+});
