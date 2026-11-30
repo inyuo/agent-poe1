@@ -15,7 +15,7 @@
 spec/plan 见 `docs/superpowers/`。TDD。
 
 - [x] Task 1 脚手架 + 配置 + GPL + 署名 + gitignore + README + AGENTS/CLAUDE + docs。
-- [ ] Task 2 `types.ts` + `errors.ts classifyPobError` + 测试。
+- [x] Task 2 `types.ts` + `errors.ts classifyPobError` + 测试（15/15）。
 - [ ] Task 3 `discoverPob.ts` + 测试。
 - [ ] Task 4 `pobArgs.ts` + 测试。
 - [ ] Task 5 `pobEnv.ts`（白名单/注入/`POB_RUNTIME_DIR`）+ 测试。

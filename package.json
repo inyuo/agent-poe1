@@ -10,8 +10,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test tests/core",
-    "test:core": "node --test tests/core",
+    "test": "node --test \"tests/core/**/*.test.ts\"",
+    "test:core": "node --test \"tests/core/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json && node scripts/copy-renderer.mjs",
     "start": "npm run build && electron .",

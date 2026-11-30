@@ -5,7 +5,7 @@
 ## 你在哪
 
 - 项目根：`agent-poe1/`（GPL-3.0-or-later；Electron+TS；Windows 目标）。
-- **当前子项目**：1（应用壳 + pob sidecar）。**当前节点**：Task 1 done → **Task 2（TDD）**。
+- **当前子项目**：1（应用壳 + pob sidecar）。**当前节点**：Task 1–2 done → **Task 3（`discoverPob`, TDD）**。
 - spec：`docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`。
 - plan：`docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`（checkbox；**权威执行**）。
 - 参考项目本体：`../pob4agents-main/`（pob4agents，**不要改它**）。
@@ -21,13 +21,14 @@
 
 ## 已做到哪（Task 1–13 状态见 plan checkbox）
 
-- Task 1 脚手架 + 配置 + GPL + 署名 + docs。**待 Task 2…**。
+- Task 1 脚手架 + 配置 + GPL + 署名 + docs。
+- Task 2 `types.ts` + `errors.ts classifyPobError`（`npm test` 15/15）。**待 Task 3…**。
 
 ## 精确下一步
 
 1. `cd agent-poe1`
-2. 继续 **Task 2**（TDD）：写 `tests/core/errors.test.ts`（先失败）→ `src/core/types.ts` + `src/core/errors.ts classifyPobError` → `node --test tests/core` 全绿 → 更新 docs + commit + **尝试 push**。
-3. 之后按 plan Task 3→13，每任务 TDD + verification + 文档 + commit + push 尝试。
+2. 继续 **Task 3**（TDD）：`tests/core/discoverPob.test.ts` → `src/core/discoverPob.ts` → `npm test` → docs + commit + **尝试 push**。
+3. 之后 Task 4→13，每任务 TDD + verification + 文档 + commit + push 尝试。
 
 ## 运行 / 检查
 
