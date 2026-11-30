@@ -1,0 +1,61 @@
+# 无痕切换开发 IDE 交接（HANDOFF）
+
+目标：换任意 IDE/agent，几秒看懂并续作。**先读 `AGENTS.md` + `docs/PROGRESS.md` + `docs/TODO.md` + 本文件 + spec/plan。**
+
+## 你在哪
+
+- 项目根：`agent-poe1/`（GPL-3.0-or-later；Electron+TS；Windows 目标）。
+- **当前子项目**：1（应用壳 + pob sidecar）。**当前节点**：Task 1 done → **Task 2（TDD）**。
+- spec：`docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`。
+- plan：`docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`（checkbox；**权威执行**）。
+- 参考项目本体：`../pob4agents-main/`（pob4agents，**不要改它**）。
+- ledger：`.superpowers/sdd/2026-11-30-agent-poe1-shell/progress.md`（git-ignored scratch）。
+
+## Git / 同步
+
+- **remote `origin`**：`https://github.com/inyuo/agent-poe1.git`。
+- **feature 分支**：`feature/agent-poe1-shell`（不在 main 上实现）。
+- **每节点**：更新 docs → `git add -A` → `git commit` → **尝试 `git push origin <branch>`**。
+- **本环境**：github 超时 + 无凭证 → **推送可能失败；必须如实说明，不声称已同步**。在联网 + 已配置凭证的机器上重试 `git push`。
+- 不 force-push、不重写共享历史、不提交密钥/证书/cookie/未授权数据/引擎二进制/node_modules/dist。
+
+## 已做到哪（Task 1–13 状态见 plan checkbox）
+
+- Task 1 脚手架 + 配置 + GPL + 署名 + docs。**待 Task 2…**。
+
+## 精确下一步
+
+1. `cd agent-poe1`
+2. 继续 **Task 2**（TDD）：写 `tests/core/errors.test.ts`（先失败）→ `src/core/types.ts` + `src/core/errors.ts classifyPobError` → `node --test tests/core` 全绿 → 更新 docs + commit + **尝试 push**。
+3. 之后按 plan Task 3→13，每任务 TDD + verification + 文档 + commit + push 尝试。
+
+## 运行 / 检查
+
+```bash
+npm install          # 需联网
+npm test             # node --test tests/core（离线可跑，真实）
+npm run typecheck    # tsc --noEmit（需 node_modules）
+npm run build        # tsc + 复制 renderer
+npm run start        # + electron .
+npm run dist:win     # + electron-builder --win
+# pob: pob bootstrap ; pob status --json ; pob --version （需 pob4agents + 网络/引擎或 --from-dir）
+```
+
+## 关键设计
+
+Electron 三进程 + `pob.exe` sidecar；core 纯函数 + `ProcessRunner` 注入；`spawn(数组,无 shell,windowsHide,UTF-8)`；`--json`；`PobResult/PobErrorKind`；env `POB_*` 白名单；secret 脱敏；per-user `POB_RUNTIME_DIR`；单实例；干净关 `pob _daemon`；只读；不注入客户端；不绕 Cloudflare；不调 api.github.com；不爬榜；不静默 self-update；不打包未授权数据。详见 `docs/ARCHITECTURE.md`。
+
+## 关键 Rulings（用户已拍板 + 我补充）
+
+- 形态：Windows 桌面 + 复用 pob；路线 A Electron+TS+sidecar；MVP+分期；PoE1；GPL-3.0-or-later。
+- 名称：**agent-poe1**。
+- **不再询问、直接执行**（用户）；但不可逆/破坏性/安全敏感仍应停。
+- **不在 main 上实现**；（早前选 feature 分支代替独立 worktree；现已改为 feature 分支 + 远端同步）。
+- **每节点同步 remote + 更新文档/待办/进度 + 无痕切换**（用户硬性要求）。
+- **易刷登录无法核实**；参考 pob4agents 登录态；不编造。
+- **离线诚实**：不 `npm install`/`tsc`/Electron/`pob`/`dist`/`push` → 不声称通过；`node --test tests/core` 真实运行。
+- **GPL**：不闭源；不打包未授权数据；不把 pob2(GPL-3.0-only) 混入 pob1 许可；我不是律师。
+
+## 文档索引
+
+`docs/README.md`。AGENTS/CLAUDE/README/THIRD_PARTY + docs/{TODO,PROGRESS,HANDOFF,ARCHITECTURE,DEVELOPMENT,STRUCTURE,README} + docs/superpowers/{specs,plans}。

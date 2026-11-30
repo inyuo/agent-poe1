@@ -1,0 +1,41 @@
+# 整体项目进度（PROGRESS）
+
+最近更新：2026-11-30
+
+## 当前节点
+
+**子项目 1（应用壳 + pob sidecar），Task 1 脚手架完成；准备/正在 Task 2（TDD）。** 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
+
+## 子项目总览
+
+| # | 子项目 | 状态 |
+|---|---|---|
+| 1 | 应用壳 + pob sidecar（Windows Electron + `pob` + 安全 + 打包） | 进行中（Task 1 done；2–13 待；见 `docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`） |
+| 2 | 登录与会话（**易刷参考** + pob4agents 登录态；POESESSID/POE_COOKIE/POE_CN_*；安全存储；只读） | 未开始；**本环境无法核实易刷具体实现** |
+| 3 | 构筑导入 + `pob compare` 三基线 + 缺口 + `pob weights` | 未开始 |
+| 4 | 天赋树 `pob tree *` | 未开始 |
+| 5 | 市集 `pob trade` + `pob trade plan` | 未开始 |
+| 6 | 永恒珠宝 + `pob map-regex` + 离线数据/查价 | 未开始 |
+| 7 | Agent Skill / agent 接口 | 未开始（可选） |
+| 8 | PoE2 `pob2` 轨 | 未开始（可选；GPL-3.0-only 收紧） |
+
+范围决策：**MVP 一期 + 分期**；PoE1 优先；GPL-3.0-or-later；PoE1 轨 pob4agents。详见 `docs/TODO.md`。
+
+## 已完成证据
+
+- **brainstorming** → architectural；用户定：**Windows 桌面应用 + 复用 pob**；路线 **A Electron + TS + pob sidecar**；**MVP+分期**；**不再询问、直接执行**；建议名 **agent-poe1**。
+- **writing-plans**：spec + plan 落盘（`docs/superpowers/`），self-review。
+- **executing-plans + test-driven-development** 已加载；**using-git-worktrees** 已检查隔离；**Native/executing-plans**。
+- 项目 `agent-poe1/` `git init`；**复制 GPL-3.0 LICENSE**；脚手架 package.json/tsconfig×2/electron-builder/.gitignore/scripts。
+- 文档：AGENTS/CLAUDE/README/THIRD_PARTY + docs/* + docs/superpowers/*。
+- 用户指令已纳入：**remote inyuo/agent-poe1 + 每节点同步 + 待办/进度/文档及时更新 + 无痕切换 IDE 文档**。
+
+## 环境限制（诚实）
+
+- 本环境**访问 github.com 超时**（webfetch/git clone/curl 均失败）；**npm registry 离线**；**无 push 凭证**。
+- 因此 **`npm install`/`tsc` 真机/Electron/`pob bootstrap`/`npm run dist:win`/`git push` 未在此环境验证**；`node --test tests/core` **真实运行**（Node 24）。
+- **不声称未运行的检查通过**；**不声称已推送**（推送失败会如实记录）。
+
+## Rulings（决策台账摘要；完整见 executing-plans ledger）
+
+见 `docs/HANDOFF.md` 与 `.superpowers/sdd/2026-11-30-agent-poe1-shell/progress.md`。

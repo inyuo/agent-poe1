@@ -1,0 +1,30 @@
+node_modules/
+dist/
+out/
+coverage/
+.DS_Store
+*.local
+*.log
+.env
+.env.*
+!.env.example
+**/pob-runtime/
+POB_RUNTIME_DIR/
+.worktrees/
+.superpowers/
+*.tsbuildinfo
+
+# 绝不提交任何凭证 / 密钥 / 签名证书
+*.p12
+*.pfx
+*.pem
+*.key
+secrets.json
+POESESSID*
+POE_CN_SESSID*
+
+# 不提交未授权数据 / 引擎二进制
+PobTools/
+*.luaJIT
+pob.exe
+pob2.exe

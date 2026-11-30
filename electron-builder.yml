@@ -1,0 +1,55 @@
+# electron-builder 配置 —— Windows 10/11 x64，per-user 安装，不要求管理员。
+appId: com.agent-poe1.app
+productName: POE1 Agent
+copyright: GPL-3.0-or-later; pob4agents & PathOfBuilding upstreams; see THIRD_PARTY_NOTICES.md
+
+directories:
+  output: dist-installer
+  buildResources: build
+
+files:
+  - dist/**
+  - package.json
+  - LICENSE
+  - THIRD_PARTY_NOTICES.md
+  - "!**/*.map"
+  - "!**/*.ts"
+  - "!node_modules/**"
+
+# 随包自带 pob sidecar（Windows `pob.exe`）+ 其 GPL 许可/署名；引擎由 `pob bootstrap` 校验获取，
+# 也可 `pob bootstrap --from-dir` 离线导入。**不**打包 PobTools(1GB)/未授权数据。
+extraResources:
+  - from: resources/pob
+    to: pob
+    filter:
+      - "**/*"
+      - "!**/*.ts"
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  # 代码签名可选：通过环境变量 CSC_LINK / CSC_KEY_PASSWORD（CI secret），不把证书提交进仓库。
+  # signtoolOptions 留空表示未签名；未签名会触发 SmartScreen/Defender 警告。
+  # signtoolOptions:
+  #   publisherName: "POE1 Agent"
+  #   rfc3161TimeStampServer: "http://timestamp.digicert.com"
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+  requestedExecutionLevel: asInvoker   # 不要求管理员
+
+nsis:
+  oneClick: false
+  perMachine: false                    # per-user 安装
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  installerIcon: build/icon.ico
+  uninstallDisplayName: "${productName}"
+
+portable:
+  artifactName: "${productName}-${version}-portable.${ext}"
+
+# 不把任何 secret/cookie 打包进产物。
+asar: true

@@ -1,0 +1,51 @@
+# 待办（TODO）
+
+> 长期指令：每节点完成后同步到 `https://github.com/inyuo/agent-poe1.git` + 更新本表、`PROGRESS.md`、`HANDOFF.md`、相关 docs。
+
+## 元要求
+
+- [x] 建议项目名称：**agent-poe1**（POE1 Agent）。
+- [x] remote `origin` = `https://github.com/inyuo/agent-poe1.git`。
+- [ ] **每节点提交 + 尝试 `git push`**（本环境 github 超时 + 无凭证 → 如实记录，不声称已同步）。
+- [x] 文档无痕切换：AGENTS/CLAUDE + docs（README/TODO/PROGRESS/HANDOFF/ARCHITECTURE/DEVELOPMENT/STRUCTURE）。
+- [ ] 联网机器：`npm install && npm test && npm run typecheck && npm run start`；`pob bootstrap && pob status`；`npm run dist:win`；`git push`。
+
+## 子项目 1：应用壳 + pob sidecar（进行中）
+
+spec/plan 见 `docs/superpowers/`。TDD。
+
+- [x] Task 1 脚手架 + 配置 + GPL + 署名 + gitignore + README + AGENTS/CLAUDE + docs。
+- [ ] Task 2 `types.ts` + `errors.ts classifyPobError` + 测试。
+- [ ] Task 3 `discoverPob.ts` + 测试。
+- [ ] Task 4 `pobArgs.ts` + 测试。
+- [ ] Task 5 `pobEnv.ts`（白名单/注入/`POB_RUNTIME_DIR`）+ 测试。
+- [ ] Task 6 `redact.ts`（secret 脱敏）+ 测试。
+- [ ] Task 7 `runtimeDirs.ts`（Windows per-user）+ 测试。
+- [ ] Task 8 `parsePobResult.ts` + 测试。
+- [ ] Task 9 `ProcessRunner.ts` 接口。
+- [ ] Task 10 `PobSidecar.run`（json/timeout/cancel/并发/脱敏/env）+ 测试（fake）。
+- [ ] Task 11 `PobSidecar` bootstrap/status/version/lang/shutdownDaemon + 测试。
+- [ ] Task 12 `nodeProcessRunner.ts`（真 child_process；语法；真机 smoke 待联网）。
+- [ ] Task 13 Electron main + preload + renderer + IPC + 单实例 + safeStorage 预留（语法；`npm install/typecheck/start/dist` 待联网）。
+- [ ] 最终整分支 review + 修复 + verification-before-completion + finishing-a-development-branch。
+
+## 子项目 2：登录与会话（易刷参考）（后续）
+
+- [ ] 登录界面；国服/国际服；Cookie 粘贴 +（桌面）内嵌浏览器捕获；`POESESSID/POE_COOKIE`、`POE_CN_SESSID/POE_CN_COOKIE`；Electron `safeStorage` + 仅子进程 env 注入；只读；`pob status` 验证；429/过期；**核实易刷具体实现（本环境不可）**。
+
+## 子项目 3：构筑导入与对比/缺口（后续）
+
+- [ ] `pob load`；`pob compare`（Original/Target Env Aligned/Pinnacle「去水」）；输出/生存缺口；`pob weights`（ΔDPS/ΔEHP；词缀/盗贼/万神殿/珠宝；0 残留回滚）；本地化；guardrails；参考锚点。
+
+## 子项目 4–8（后续，分期）
+
+- [ ] 4 天赋树 `pob tree *`（prune/rank-wheels/change/diff/纹身/集群/升华+重算）。
+- [ ] 5 市集 `pob trade` + `pob trade plan`（按缺口、预算/货币、Chaos 一口价、同卖家去重、+20% 品质、离线最优组合、购买链接、只读、限流/缓存、不爬榜/不绕 Cloudflare、盗贼/万神殿确认）。
+- [ ] 6 永恒珠宝 + `pob map-regex` + `pob data drop` + `pob price` + PoEDB/Wiki 兜底 + 离线词典。
+- [ ] 7 Agent Skill / agent 接口（对标 `skills/pob`；防假执行）。
+- [ ] 8 PoE2 `pob2`（可选；双轨隔离；GPL-3.0-only 收紧；WeGame；craft；涂灌/符文灵魂核心帕累托；抗性/精魂）。
+
+## 安全 / 合规（贯穿）
+
+- [ ] 不提交 secret/证书/cookie/未授权数据/引擎二进制/node_modules/dist；secret 脱敏；env 白名单；无 shell；不注入客户端；只读；不绕 Cloudflare；不调 api.github.com；不爬榜；不 `printenv`；不静默 self-update。
+- [ ] GPL-3.0-or-later；署名；源码；不闭源；不打包 PobTools/未授权数据；（PoE2 GPL-3.0-only 收紧）。
