@@ -7,6 +7,7 @@ export const NO_JSON_COMMANDS: ReadonlySet<string> = new Set([
   '_daemon',
   'self-update',
   'changelog',
+  'map-regex',
   'help',
   '--help',
   '-h',
