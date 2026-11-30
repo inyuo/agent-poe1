@@ -7,3 +7,9 @@ const dest = new URL('../dist/renderer/', import.meta.url);
 
 mkdirSync(dest, { recursive: true });
 cpSync(src, dest, { recursive: true });
+
+// sandboxed CJS preload
+const preloadSrc = new URL('../src/preload/index.cjs', import.meta.url);
+const preloadDest = new URL('../dist/preload/', import.meta.url);
+mkdirSync(preloadDest, { recursive: true });
+cpSync(preloadSrc, new URL('index.cjs', preloadDest));
