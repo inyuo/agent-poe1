@@ -130,6 +130,20 @@ test('sanitizeLlmConfigPatch: IPC whitelist; length caps; no unknown keys', () =
   });
 });
 
+test('sanitizeLlmConfigPatch: trims apiKey whitespace; blank kept empty for caller to drop', () => {
+  const p = sanitizeLlmConfigPatch({ apiKey: '  sk-xyz \n\t' });
+  assert.equal(p.apiKey, 'sk-xyz');
+  assert.deepEqual(sanitizeLlmConfigPatch({ apiKey: '   ' }), { apiKey: '' });
+});
+
+test('buildChatCompletionsRequest: trims key in Bearer; blank key -> no Authorization', () => {
+  const cfg = { enabled: true, baseUrl: 'https://api.example.com/v1', model: 'm', apiStyle: 'openai-compatible' as const };
+  const req = buildChatCompletionsRequest(cfg, '  sk-abc\n', [{ role: 'user', content: 'ping' }]);
+  assert.equal(req.headers.Authorization, 'Bearer sk-abc');
+  const blank = buildChatCompletionsRequest(cfg, '   ', [{ role: 'user', content: 'ping' }]);
+  assert.ok(!('Authorization' in blank.headers));
+});
+
 test('sanitizeLlmConfigPatch: invalid types dropped; baseUrl validated; lengths capped', () => {
   const p = sanitizeLlmConfigPatch({
     enabled: 'yes',

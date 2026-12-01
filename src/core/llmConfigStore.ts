@@ -68,7 +68,8 @@ export class LlmConfigStore {
       const data = this.fs.readFile(p);
       if (!data || data.length === 0) return undefined;
       const key = this.safeBox.decryptString(data);
-      return key.trim() === '' ? undefined : key;
+      const trimmed = key.trim();
+      return trimmed === '' ? undefined : trimmed;
     } catch {
       return undefined; // 解密失败不抛；视为无 key
     }
@@ -91,8 +92,8 @@ export class LlmConfigStore {
 
   /** 保存 API key。空/空白 → 不存。safeStorage 可用→加密落盘；不可用→仅内存。永不写明文。 */
   setApiKey(apiKey: string): PublicLlmConfig {
-    const key = apiKey; // 不 trim 内容本身（key 可能含有意义字符），仅判空
-    if (key.trim() === '') { this.clearApiKey(); return this.getPublicConfig(); }
+    const key = apiKey.trim(); // 去首尾空白/换行（粘贴常见）；空/纯空白不存
+    if (key === '') { this.clearApiKey(); return this.getPublicConfig(); }
     this.memoryKey = key;
     const p = joinPath(this.dir, KEY_FILE);
     if (this.isSecureStorageAvailable()) {

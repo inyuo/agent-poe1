@@ -62,7 +62,8 @@ Electron 三进程 + `pob.exe` sidecar；core 纯函数 + `ProcessRunner` 注入
 ## 附加节点：通用大模型 API 配置（feature/llm-config，可选默认关闭）
 
 - **需求**：提供 exe 直接打开；如使用大模型调用，须支持**通用大模型 API 配置** + **软件内配置入口**。本应用本身不调用大模型；实现为**可选、默认关闭**的通用 OpenAI 兼容 API 配置。
-- **当前状态**：子项目 1 之上增量；`npm test` **126/126**；typecheck/build/dist:win 通过；exe 产物 `dist-installer/POE1 Agent-0.1.0-x64.exe`（NSIS per-user）+ `...-portable.exe` + `win-unpacked/POE1 Agent.exe`；**真机 GUI/safeStorage/真实 provider 未验证**。
+- **当前状态**：子项目 1 之上增量；`npm test` **129/129**；typecheck/build/dist:win 通过；exe 产物 `dist-installer/POE1 Agent-0.1.0-x64.exe`（NSIS per-user）+ `...-portable.exe` + `win-unpacked/POE1 Agent.exe`；**真机 GUI/safeStorage/真实 provider 未验证**。
+- **HTTP 401 `invalid_api_key` 排查**（界面 `❌ HTTP 401…missing or invalid API key`）：非本软件崩溃；服务端拒绝鉴权。常见：① 没保存就测（**已修复：点“测试连接”先保存当前表单再测**）② key 首尾空白/换行（**已修复：`trim()`**）③ key 与 Base URL/服务商/环境不匹配 ④ Base URL 前缀不对（含 `/v1` 等；只拼 `/chat/completions`）⑤ **Azure OpenAI 用 `api-key` header+`api-version`，当前固定 `Authorization: Bearer` 通用 OpenAI 兼容，不直接兼容**（需网关或后续 `apiStyle`）⑥ key 失效/无余额/无 model 权限 ⑦ `safeStorage` 不可用→key 仅内存重启需重填；`hasApiKey=false` 未存到。**401 不吞、不伪装成功；key 脱敏、不进日志/命令行/pob。**
 - **exe**：见 `docs/` + `npm run dist:win`；未签名（SmartScreen）；per-user 不需管理员；本环境经 npmmirror `ELECTRON_MIRROR`/`ELECTRON_BUILDER_BINARIES_MIRROR`。
 - **架构**：`src/core/llmConfig.ts` + `src/core/llmConfigStore.ts` + `src/main/llmConfigStore.ts` + `src/main/llmClient.ts` + `src/main/llmIpc.ts`；preload `llmGetConfig/llmSetConfig/llmClearApiKey/llmTest`；renderer「大模型 API 配置」面板；`LLM_API_KEY` 入 `SECRET_ENV_KEYS`。
 - **安全**：API key 仅 main；Electron `safeStorage` 加密落盘；不可用→仅内存不落明文；不进 renderer/日志/命令行/URL/body；无 get-key IPC；只 `Authorization` header；baseUrl http/https 无 userinfo/hash；错误脱敏；不自动发数据；IPC 白名单 sanitize；per-user `<userData>/llm`。

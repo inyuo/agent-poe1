@@ -127,6 +127,14 @@ test('corrupt files do not throw; fall back to defaults / no key', () => {
   assert.equal(s.getApiKey(), undefined); // decrypt 抛错被吞
 });
 
+test('setApiKey trims surrounding whitespace; blank -> not stored; getApiKey returns trimmed', () => {
+  const s = new LlmConfigStore(DIR, fakeSecretBox(true), memFs());
+  s.setApiKey('  sk-trim \n');
+  assert.equal(s.getApiKey(), 'sk-trim');
+  s.setApiKey('   ');
+  assert.equal(s.getApiKey(), undefined);
+});
+
 test('setConfig rejects invalid baseUrl; keeps previous; cannot smuggle apiKey via setConfig', () => {
   const s = new LlmConfigStore(DIR, fakeSecretBox(true), memFs());
   s.setConfig({ baseUrl: 'https://api.openai.com/v1' });

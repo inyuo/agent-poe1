@@ -94,7 +94,7 @@ export function sanitizeLlmConfigPatch(input: unknown): LlmConfigPatch {
   }
   if (typeof input.model === 'string' && input.model.trim() !== '') out.model = input.model.trim().slice(0, MAX_MODEL);
   if (typeof input.apiStyle === 'string' && (LLM_API_STYLES as readonly string[]).includes(input.apiStyle)) out.apiStyle = input.apiStyle as LlmApiStyle;
-  if (typeof input.apiKey === 'string') out.apiKey = input.apiKey.slice(0, MAX_API_KEY);
+  if (typeof input.apiKey === 'string') out.apiKey = input.apiKey.trim().slice(0, MAX_API_KEY);
   if (typeof input.clearApiKey === 'boolean') out.clearApiKey = input.clearApiKey;
   return out;
 }
@@ -123,7 +123,7 @@ export function buildChatCompletionsRequest(
   opts: { maxTokens?: number; temperature?: number } = {},
 ): ChatCompletionsRequest {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (apiKey && apiKey.trim() !== '') headers.Authorization = `Bearer ${apiKey}`;
+  if (apiKey && apiKey.trim() !== '') headers.Authorization = `Bearer ${apiKey.trim()}`;
   const body: Record<string, unknown> = { model: config.model, messages };
   if (opts.maxTokens != null) body.max_tokens = opts.maxTokens;
   if (opts.temperature != null) body.temperature = opts.temperature;

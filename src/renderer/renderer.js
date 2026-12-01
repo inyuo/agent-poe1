@@ -44,17 +44,21 @@
     }
   }
 
-  async function saveLlm() {
-    if (!window.agentPoe1 || !window.agentPoe1.llmSetConfig) return;
+  function currentLlmPatch() {
     const patch = {
       enabled: !!$('llm-enabled').checked,
       baseUrl: $('llm-base-url').value.trim(),
       model: $('llm-model').value.trim(),
     };
-    const key = $('llm-api-key').value;
-    if (key !== '') patch.apiKey = key; // 留空=不改动已保存 key
+    const key = $('llm-api-key').value.trim();
+    if (key !== '') patch.apiKey = key; // 留空=不改动已保存 key；去首尾空白/换行
+    return patch;
+  }
+
+  async function saveLlm() {
+    if (!window.agentPoe1 || !window.agentPoe1.llmSetConfig) return;
     try {
-      await window.agentPoe1.llmSetConfig(patch);
+      await window.agentPoe1.llmSetConfig(currentLlmPatch());
       $('llm-api-key').value = '';
       await loadLlmConfig();
       setLlmStatus('已保存', true);
@@ -79,7 +83,10 @@
     if (!window.agentPoe1 || !window.agentPoe1.llmTest) return;
     setLlmStatus('测试中…');
     try {
+      // 先保存当前表单（含未保存的 key），再用已保存配置测试——避免“忘了点保存就测 → 401 missing key”
+      if (window.agentPoe1.llmSetConfig) await window.agentPoe1.llmSetConfig(currentLlmPatch());
       const r = await window.agentPoe1.llmTest();
+      $('llm-api-key').value = ''; // 不留 key 在 DOM
       setLlmStatus((r.ok ? '✅ ' : '❌ ') + r.message + (r.status != null ? ` (HTTP ${r.status})` : ''), r.ok);
     } catch (e) {
       setLlmStatus('测试失败：' + String(e), false);

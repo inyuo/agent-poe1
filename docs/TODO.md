@@ -56,7 +56,9 @@ spec/plan 见 `docs/superpowers/`。TDD。
 - [x] preload 白名单 `llmGetConfig/llmSetConfig/llmClearApiKey/llmTest`；不暴露 key/任意 IPC。
 - [x] **软件内配置入口**：renderer「大模型 API 配置」面板（启用开关、通用 OpenAI 兼容 Base URL、Model、API Key `type=password` 不回填不回显、保存/清除 key/测试连接、hasApiKey + secureStorageAvailable 提示）。
 - [x] `LLM_API_KEY` 纳入 `SECRET_ENV_KEYS`（不传 pob 子进程、不回显、脱敏）。
+- [x] **401 诊断修复**：API key `trim()`（sanitize/setApiKey/getApiKey/`Bearer`/renderer）；空白不存、不发 `Authorization`；**点“测试连接”先保存当前表单再测**（避免忘保存→401 missing key）；测后清空 key DOM。**HTTP 401 `invalid_api_key` 仍如实显示、不吞、不伪装成功**（排查见 HANDOFF）。TDD（126→129）。
 - [ ] **未真机验证**：真实 Electron `safeStorage` 加密落盘、GUI、真实 provider 连通性（需 Windows + 网络 + 用户 key；单测用 fake SecretBox）。
+- [ ] 可选增强：Azure OpenAI（`api-key` header + `api-version` + deployments URL）作为新 `apiStyle`，或 OpenAI 兼容网关；当前固定 `Authorization: Bearer` 通用 OpenAI 兼容。
 
 ## 安全 / 合规（贯穿）
 
