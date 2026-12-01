@@ -11,7 +11,7 @@
 
 ```bash
 npm install
-npm test               # node --test tests/core（真实运行；离线可跑）
+npm test               # node --test "tests/core/**/*.test.ts"（真实运行；离线可跑）
 npm run typecheck      # tsc --noEmit（需 node_modules）
 npm run build          # tsc -p tsconfig.build.json + 复制 renderer
 npm run start          # build + electron .
@@ -49,4 +49,4 @@ git push origin <branch>     # remote = https://github.com/inyuo/agent-poe1.git
 
 ## 离线诚实
 
-不 `npm install`/`tsc`/Electron/`pob`/`dist`/`push` → 不声称通过；`node --test tests/core` 真实运行；区分"已运行"与"待联网机器运行"。
+不 `npm install`/`tsc`/Electron/`pob`/`dist`/`push` → 不声称通过；`node --test "tests/core/**/*.test.ts"` 真实运行；区分"已运行"与"待联网机器运行"。

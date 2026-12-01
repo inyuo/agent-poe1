@@ -31,11 +31,11 @@ agent-poe1/
 │   │   └── llmConfigStore.ts    # LLM 配置本地存储（注入 SecretBox=safeStorage + fs；key 加密落盘/仅内存）
 │   ├── main/                    # index.ts / ipc.ts / safeStorage.ts / nodeProcessRunner.ts / stopPobDaemon.ts
 │   │                            # + llmConfigStore.ts / llmClient.ts / llmIpc.ts（通用大模型 API 配置；key safeStorage 加密，不进 renderer/日志/命令行）
-│   ├── preload/index.ts
+│   ├── preload/index.cjs           # sandboxed CJS contextBridge 最小 API（不暴露 Node/secret/spawn/任意 IPC）
 │   └── renderer/                # index.html + renderer.js（纯前端，不编译 TS）
 ├── tests/core/*.test.ts         # node --test
 ├── docs/
-│   ├── README.md TODO.md PROGRESS.md HANDOFF.md
+│   ├── README.md TODO.md PROGRESS.md HANDOFF.md KNOWN_ISSUES.md
 │   ├── ARCHITECTURE.md DEVELOPMENT.md STRUCTURE.md
 │   └── superpowers/{specs,plans}/
 └── .superpowers/sdd/<plan>/progress.md   # executing-plans ledger（git-ignored scratch）

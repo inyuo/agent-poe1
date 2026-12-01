@@ -5,7 +5,7 @@
 ## 你在哪
 
 - 项目根：`agent-poe1/`（GPL-3.0-or-later；Electron+TS；Windows 目标）。
-- **当前子项目**：1（应用壳 + pob sidecar）。**当前节点**：Task 1–12 done + Task13（Electron）code+syntax；`npm test` 94/94；**最终整分支 review：With fixes（无 Critical；Important#1–#6 已 TDD 修复；minors deferred）**；**Task13 真机 + `git push` 待联网/凭证**。
+- **当前子项目**：1（应用壳 + pob sidecar）+ 附加 `feature/llm-config`（通用大模型 API 配置）。**当前节点**：Task 1–12 done + Task13（Electron）code+syntax；**`npm test` 129/129**（子项目1 基线 106 + LLM 23）；**最终整分支 review：With fixes（无 Critical；Important#1–#6 已 TDD 修复；minors deferred）**；**真机 `npm run start` GUI / 真实 `safeStorage` / 真实 `pob` / 真实 provider / 签名 未验证**（本会话 typecheck+build+dist:win+push 已通过）。**已知问题/文档漂移/待办见 `docs/KNOWN_ISSUES.md`。**
 - spec：`docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`。
 - plan：`docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`（checkbox；**权威执行**）。
 - 参考项目本体：`../pob4agents-main/`（pob4agents，**不要改它**）。
@@ -14,7 +14,7 @@
 ## Git / 同步
 
 - **remote `origin`**：`https://github.com/inyuo/agent-poe1.git`。
-- **feature 分支**：`feature/agent-poe1-shell`（不在 main 上实现）。
+- **feature 分支**：不在 main 上实现；**当前 `feature/llm-config`**（历史 `feature/agent-poe1-shell`；`main` 已同步 origin/main）。**本环境 PowerShell：`&&` 不支持，用 `;`；`git config` 代理设置分两条。**
 - **每节点**：更新 docs → `git add -A` → `git commit` → **尝试 `git push origin <branch>`**。
 - **本机 Clash Verge（mihomo）代理**：`git push` 需 `git config http.proxy http://127.0.0.1:7897 && git config https.proxy http://127.0.0.1:7897`（Clash Verge mixed 端口 7897；7890/7891 不通）。否则 `github.com:443` 超时。
 - **分支**：已 `git branch -M main` → **`main`**；tracking `origin/main`；`git push -u origin main` 已成功（`HEAD==origin/main`）。
@@ -24,19 +24,20 @@
 ## 已做到哪（Task 1–13 状态见 plan checkbox）
 
 - Task 1 脚手架 + 配置 + GPL + 署名 + docs。
-- Task 2 `types.ts` + `errors.ts classifyPobError`（`npm test` 15/15）。**待 Task 3…**。
+- Task 2 `types.ts` + `errors.ts classifyPobError`；**Task 3 `discoverPob`；Task 4 `pobArgs`；Task 5 `pobEnv`；Task 6 `redact`；Task 7 `runtimeDirs`；Task 8 `parsePobResult`；Task 9 `ProcessRunner`；Task 10 `PobSidecar.run`；Task 11 lifecycle；Task 12 `nodeProcessRunner`；Task 13 Electron main/preload/renderer/IPC/单实例/safeStorage/stopPobDaemon**；**附加 `feature/llm-config` 通用大模型 API 配置**。**当前 `npm test` 129/129。**（历史 `15/15`、`94/94`、`106/106` 已过期。）
 
 ## 精确下一步
 
-1. `cd agent-poe1`
-2. 继续 **Task 3**（TDD）：`tests/core/discoverPob.test.ts` → `src/core/discoverPob.ts` → `npm test` → docs + commit + **尝试 push**。
-3. 之后 Task 4→13，每任务 TDD + verification + 文档 + commit + push 尝试。
+1. `cd agent-poe1`；`git checkout feature/llm-config`。
+2. 先读 `docs/KNOWN_ISSUES.md`（**已知问题/文档漂移/待办/诚实边界**）+ `docs/TODO.md` + `docs/PROGRESS.md`。
+3. **真机验证**（本会话未做）：Node 24 联网机器 `npm install; npm run typecheck; npm test; npm run build; npm run start`（Windows PowerShell 用 `;`，不支持 `&&`）；`pob bootstrap; pob status`；`npm run dist:win`（签名 `CSC_*`）；**真实 safeStorage / 真实 provider**；每节点 `git add -A; git commit; git push origin feature/llm-config`。
+4. 后续子项目 2→8 见 `docs/TODO.md`（子项目 2 **易刷参考、本环境无法核实易刷、不编造**）。
 
 ## 运行 / 检查
 
 ```bash
 npm install          # 需联网
-npm test             # node --test tests/core（离线可跑，真实）
+npm test             # node --test "tests/core/**/*.test.ts"（离线可跑，真实）
 npm run typecheck    # tsc --noEmit（需 node_modules）
 npm run build        # tsc + 复制 renderer
 npm run start        # + electron .

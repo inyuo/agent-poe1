@@ -15,12 +15,12 @@ Windows 10/11 x64 **Electron + TypeScript** 桌面应用壳，以 sidecar 方式
 ## 当前状态（务必看）
 
 - **子项目 1（进行中）**：应用壳 + pob sidecar。spec `docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`；plan `docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`。
-- **整体进度**：`docs/PROGRESS.md`；**待办**：`docs/TODO.md`；**无痕切换交接**：`docs/HANDOFF.md`；**文档总目录**：`docs/README.md`；**架构**：`docs/ARCHITECTURE.md`；**开发**：`docs/DEVELOPMENT.md`；**目录**：`docs/STRUCTURE.md`。
+- **整体进度**：`docs/PROGRESS.md`；**待办**：`docs/TODO.md`；**已知问题/漂移/待办**：`docs/KNOWN_ISSUES.md`；**无痕切换交接**：`docs/HANDOFF.md`；**文档总目录**：`docs/README.md`；**架构**：`docs/ARCHITECTURE.md`；**开发**：`docs/DEVELOPMENT.md`；**目录**：`docs/STRUCTURE.md`。
 - 子项目总览：`docs/PROGRESS.md`（子项目 1–8）。当前只做子项目 1；**登录=子项目 2（易刷参考，本环境无法核实易刷具体实现）**；**构筑对比/缺口=子项目 3**；PoE1 优先，PoE2 `pob2`（GPL-3.0-only）可选轨。
 
 ## 技术栈
 
-Node **24** + **TypeScript**（erasableSyntaxOnly；相对 import 带 `.ts`；`rewriteRelativeImportExtensions`）；Electron pinned；electron-builder `nsis`+`portable`；测试 `node --test tests/core`（Node 24 TS 类型剥离）；**core 不依赖 Electron**；`ProcessRunner` 注入；无运行时第三方依赖（core）。
+Node **24** + **TypeScript**（erasableSyntaxOnly；相对 import 带 `.ts`；`rewriteRelativeImportExtensions`）；Electron pinned；electron-builder `nsis`+`portable`；测试 `node --test "tests/core/**/*.test.ts"`（Node 24 TS 类型剥离）；**core 不依赖 Electron**；`ProcessRunner` 注入；无运行时第三方依赖（core）。
 
 ## 目录约定
 
@@ -38,7 +38,7 @@ resources/pob/ 随包 sidecar（pob.exe + 许可；不提交二进制/未授权�
 
 ```bash
 npm install        # 需联网；本环境离线不可用
-npm test           # node --test tests/core（真实运行）
+npm test           # node --test "tests/core/**/*.test.ts"（真实运行）
 npm run typecheck  # tsc --noEmit（需 node_modules）
 npm run build      # tsc + 复制 renderer → dist
 npm run start      # build + electron .
@@ -76,10 +76,10 @@ npm run dist:win   # electron-builder --win
 
 ## 文档维护要求（用户硬性要求）
 
-每节点更新：`docs/TODO.md`（待办）、`docs/PROGRESS.md`（整体进度）、相关 `docs/*`、`docs/HANDOFF.md`（无痕切换）、executing-plans ledger（`.superpowers/sdd/<plan>/progress.md`，git-ignored scratch）。
+每节点更新：`docs/TODO.md`（待办）、`docs/PROGRESS.md`（整体进度）、`docs/KNOWN_ISSUES.md`（**已知问题/文档漂移/已修复/诚实边界**）、相关 `docs/*`、`docs/HANDOFF.md`（无痕切换）、executing-plans ledger（`.superpowers/sdd/<plan>/progress.md`，git-ignored scratch）。
 
 ## 诚实边界
 
 - **易刷**本地无法核实；参考 pob4agents 已验证登录态设计；不编造易刷细节。
-- **本环境**访问 GitHub/npm 超时；**不**声称未运行的 `npm install/typecheck/electron/pob/dist/push` 通过；`node --test tests/core` 真实运行。
+- **本环境**访问 GitHub/npm 超时；**不**声称未运行的 `npm install/typecheck/electron/pob/dist/push` 通过；`node --test "tests/core/**/*.test.ts"` 真实运行。
 - **GPL**：我不是律师；发行前核对许可；不主张闭源。

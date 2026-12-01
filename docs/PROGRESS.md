@@ -35,7 +35,7 @@
 ## 环境限制（诚实）
 
 - 本环境**访问 github.com 超时**（webfetch/git clone/curl 均失败）；**npm registry 离线**；**无 push 凭证**。
-- 因此 **`npm install`/`tsc` 真机/Electron/`pob bootstrap`/`npm run dist:win`/`git push` 未在此环境验证**；`node --test tests/core` **真实运行**（Node 24）。
+- 因此 **`npm install`/`tsc` 真机/Electron/`pob bootstrap`/`npm run dist:win`/`git push` 未在此环境验证**；`node --test "tests/core/**/*.test.ts"` **真实运行**（Node 24）。
 - **不声称未运行的检查通过**；**不声称已推送**（推送失败会如实记录）。
 
 ## Rulings（决策台账摘要；完整见 executing-plans ledger）

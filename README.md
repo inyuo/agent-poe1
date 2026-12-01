@@ -12,7 +12,7 @@ Windows 10/11 x64 桌面应用壳：在 **Electron + TypeScript** 里驱动无�
 
 ```bash
 npm install            # 安装 electron + electron-builder + typescript（本环境离线不可用）
-npm test               # 纯核心单测：node --test tests/core（Node 24，TS 类型剥离）
+npm test               # 纯核心单测：node --test "tests/core/**/*.test.ts"（Node 24，TS 类型剥离）
 npm run typecheck      # tsc --noEmit
 npm run start          # 构建 + 启动 Electron
 ```

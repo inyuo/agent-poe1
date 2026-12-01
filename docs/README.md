@@ -6,6 +6,7 @@
 - [README.md](../README.md) — 人类说明（装/跑/打包/安全/许可）。
 - [TODO.md](TODO.md) — **待办**（勾选跟踪）。
 - [PROGRESS.md](PROGRESS.md) — **整体项目进度**（子项目 1–8 + 当前节点 + 证据 + 环境限制）。
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md) — **已知问题 / 文档漂移 / 待办 / 已修复 / 诚实边界**（环境、工具链、产品、LLM、安全、子项目范围）。
 - [HANDOFF.md](HANDOFF.md) — **无痕切换交接**（当前状态、分支、remote、下一步、命令、关键决策、rulings）。
 - [ARCHITECTURE.md](ARCHITECTURE.md) — 架构（Electron 三进程 + pob sidecar + core + 安全 + 许可）。
 - [DEVELOPMENT.md](DEVELOPMENT.md) — 开发（setup/TDD/测试/提交/同步/打包/离线注意）。
