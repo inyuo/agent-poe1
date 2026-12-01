@@ -13,6 +13,12 @@
       code { background: #f0f0f0; padding: 0 4px; }
       .ok { color: #0a7a2f; }
       .bad { color: #b00020; }
+      fieldset { border: 1px solid #ccc; border-radius: 6px; margin-top: 1.5rem; max-width: 640px; }
+      label { display: block; margin: 0.6rem 0 0.2rem; font-weight: 600; }
+      input[type="text"], input[type="url"], input[type="password"] { width: 100%; box-sizing: border-box; padding: 6px; }
+      .row { display: flex; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
+      .hint { color: #555; font-size: 0.9rem; font-weight: 400; }
+      pre { background: #f7f7f7; padding: 0.8rem; border-radius: 6px; max-width: 640px; overflow: auto; }
     </style>
   </head>
   <body>
@@ -21,6 +27,36 @@
     <button id="refresh" type="button">刷新 pob status</button>
     <hr />
     <pre id="out">加载中…</pre>
+
+    <fieldset>
+      <legend>大模型 API 配置（通用 · OpenAI 兼容 · 可选，默认关闭）</legend>
+      <p class="hint">
+        本应用本身不调用大模型；此处用于配置<strong>通用大模型 API</strong>（任何 OpenAI 兼容端点：
+        <code>POST {base}/chat/completions</code> + <code>Authorization: Bearer &lt;key&gt;</code>，如
+        OpenAI / DeepSeek / Moonshot / Qwen / 智谱 / OpenRouter / SiliconFlow / Ollama / LM Studio / vLLM…）。
+        API Key <strong>仅本机加密存储（Electron safeStorage）</strong>，不进日志/命令行/渲染进程，<strong>不回显</strong>；
+        安全存储不可用时仅本会话内存、不落明文。点“测试连接”仅发送最小 <code>ping</code>，不发送任何项目数据。
+      </p>
+
+      <label for="llm-enabled"><input type="checkbox" id="llm-enabled" /> 启用大模型 API</label>
+
+      <label for="llm-base-url">Base URL <span class="hint">（http/https，不含账号密码；如 https://api.openai.com/v1 或 http://127.0.0.1:11434/v1）</span></label>
+      <input type="url" id="llm-base-url" placeholder="https://api.openai.com/v1" />
+
+      <label for="llm-model">Model <span class="hint">（如 gpt-4o-mini / deepseek-chat / llama3）</span></label>
+      <input type="text" id="llm-model" placeholder="gpt-4o-mini" />
+
+      <label for="llm-api-key">API Key <span class="hint">（留空=不改动已保存的 key；本地无鉴权模型可留空；不回显已保存 key）</span></label>
+      <input type="password" id="llm-api-key" autocomplete="off" placeholder="sk-…" />
+
+      <div class="row">
+        <button id="llm-save" type="button">保存</button>
+        <button id="llm-clear-key" type="button">清除已保存 API Key</button>
+        <button id="llm-test" type="button">测试连接</button>
+      </div>
+      <p id="llm-status" class="hint">加载中…</p>
+    </fieldset>
+
     <script src="./renderer.js"></script>
   </body>
 </html>

@@ -28,6 +28,7 @@ export const SECRET_ENV_KEYS: readonly string[] = [
   'POE_CN_SESSID',
   'POE_CN_COOKIE',
   'POB2_POE_COOKIE',
+  'LLM_API_KEY', // 大模型 API key：不传 pob 子进程、不回显、脱敏（LLM 配置仅 main 持有并加密落盘）
 ];
 
 const POB_SET = new Set(POB_ENV_ALLOWLIST);

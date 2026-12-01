@@ -36,6 +36,13 @@ Windows 桌面 app (Electron, GPL-3.0-or-later)
 
 见 `AGENTS.md` 安全硬红线 + `docs/HANDOFF.md`。要点：contextIsolation/sandbox/nodeIntegration:false/CSP；无 shell；env 白名单；secret 脱敏 + 不进 renderer/日志/仓库/命令行；仅子进程 env 注入；只读；不注入客户端；不绕 Cloudflare；不调 api.github.com；不爬榜；单实例；干净关 daemon；per-user 目录；不要求管理员。
 
+## 通用大模型 API 配置（可选，默认关闭；feature/llm-config）
+
+- 本应用本身不调用大模型；提供**通用 OpenAI 兼容** LLM API 配置 + 应用内入口。`apiStyle='openai-compatible'`：`POST {baseUrl}/chat/completions`，`Authorization: Bearer <key>`；任何 OpenAI 兼容端点（OpenAI/DeepSeek/Moonshot/Qwen/智谱/OpenRouter/SiliconFlow/Ollama/LM Studio/vLLM…）；本地无鉴权可不填 key。
+- **分层**：`src/core/llmConfig.ts`（纯逻辑/校验/sanitize/请求构造/响应提取/脱敏）+ `src/core/llmConfigStore.ts`（本地存储 + 注入 `SecretBox`/fs）；`src/main/llmConfigStore.ts`（Electron `safeStorage` 加密 + node:fs，per-user `<userData>/llm`）；`src/main/llmClient.ts`（main 进程 `fetch`，**仅用户主动测试**，最小 ping，不发送项目数据）；`src/main/llmIpc.ts` 受控 IPC；preload 仅 `llmGetConfig/llmSetConfig/llmClearApiKey/llmTest`；renderer 配置面板。
+- **安全**：API key **仅 main 持有**；加密落盘（safeStorage）；safeStorage 不可用→**仅内存不落明文**；**永不**回传 renderer/日志/命令行/URL/body；无 `get-key` IPC；key 只进 `Authorization` header；baseUrl 仅 http/https 无 userinfo/无 hash；LLM 错误脱敏；`LLM_API_KEY` 纳入 `SECRET_ENV_KEYS` 不传 pob；`connect-src 'none'` renderer；IPC sanitize 白名单。**不自动发送任何数据。**
+- **配置存储**：`<userData>/llm/config.json`（非敏感）+ `<userData>/llm/apikey.enc`（密文）；per-user；不写安装目录/仓库；不提交。
+
 ## 数据流（子项目 1）
 
 Renderer 意图 → preload → `ipcMain.handle('pob:status'|'pob:version'|'pob:bootstrap')` → `PobSidecar`（core）→ `ProcessRunner`→`pob.exe`→JSON→`PobResult`→renderer。错误映射 `PobErrorKind`；脱敏。

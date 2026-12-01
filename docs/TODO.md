@@ -46,6 +46,18 @@ spec/plan 见 `docs/superpowers/`。TDD。
 - [ ] 7 Agent Skill / agent 接口（对标 `skills/pob`；防假执行）。
 - [ ] 8 PoE2 `pob2`（可选；双轨隔离；GPL-3.0-only 收紧；WeGame；craft；涂灌/符文灵魂核心帕累托；抗性/精魂）。
 
+## 附加：通用大模型 API 配置 + 应用内配置入口（feature/llm-config，可选默认关闭）
+
+> 非原始子项目范围的增量；与"复用 pob、不重写 PoE 逻辑"不冲突。**本应用本身不调用大模型**；此能力为用户/后续功能提供**通用大模型 API 配置**。
+
+- [x] 纯逻辑 `src/core/llmConfig.ts`：`LlmConfig`/`PublicLlmConfig`（**不含 key**）、`DEFAULT_LLM_CONFIG`（disabled + OpenAI 兼容）、`validateLlmBaseUrl`（http/https、无 userinfo、无 hash、长度上限）、`normalizeLlmConfig`、`sanitizeLlmConfigPatch`（IPC 白名单+长度上限）、`buildChatCompletionsUrl`、`buildChatCompletionsRequest`（通用 OpenAI 兼容 `POST {base}/chat/completions` + `Authorization: Bearer`；**key 只进 header，不进 url/body；无 key 不加 header**）、`extractChatCompletionText`、`redactApiKey`、`toPublicLlmConfig`；TDD（106→126 测试）。
+- [x] 安全存储 `src/core/llmConfigStore.ts`：非敏感 `config.json`；**API key 加密落盘**（注入 `SecretBox`=Electron `safeStorage`）；**safeStorage 不可用→仅内存、不写明文**；损坏文件不抛；`getApiKey` **main-only 永不 IPC**；`setConfig` 不能写 key；TDD。
+- [x] Electron main `src/main/llmConfigStore.ts`（safeStorage + node:fs + per-user `<userData>/llm`）；`src/main/llmClient.ts` `testLlmConnection`（**仅用户主动**；最小 `ping` `max_tokens=1`；**不发送任何项目数据**；HTTP/网络错误脱敏 key + 截断；不回传 key）；`src/main/llmIpc.ts` 受控 IPC `llm:get-config`/`llm:set-config`/`llm:clear-api-key`/`llm:test`（sanitize；**无 get-key**）。
+- [x] preload 白名单 `llmGetConfig/llmSetConfig/llmClearApiKey/llmTest`；不暴露 key/任意 IPC。
+- [x] **软件内配置入口**：renderer「大模型 API 配置」面板（启用开关、通用 OpenAI 兼容 Base URL、Model、API Key `type=password` 不回填不回显、保存/清除 key/测试连接、hasApiKey + secureStorageAvailable 提示）。
+- [x] `LLM_API_KEY` 纳入 `SECRET_ENV_KEYS`（不传 pob 子进程、不回显、脱敏）。
+- [ ] **未真机验证**：真实 Electron `safeStorage` 加密落盘、GUI、真实 provider 连通性（需 Windows + 网络 + 用户 key；单测用 fake SecretBox）。
+
 ## 安全 / 合规（贯穿）
 
 - [ ] 不提交 secret/证书/cookie/未授权数据/引擎二进制/node_modules/dist；secret 脱敏；env 白名单；无 shell；不注入客户端；只读；不绕 Cloudflare；不调 api.github.com；不爬榜；不 `printenv`；不静默 self-update。

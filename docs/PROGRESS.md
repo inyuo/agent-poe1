@@ -6,6 +6,8 @@
 
 **子项目 1：Task 1–12 done + Task 13 code+syntax；`npm test` **106/106**；`node --check` ok；最终 review 进行中；**Task 13 真机 + `git push` 待联网/凭证**。** 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
 
+**附加节点（feature/llm-config）**：通用大模型 API 配置 + 应用内配置入口（可选默认关闭；本应用不调用大模型）。`npm test` **126/126**；typecheck/build/dist:win 通过；产出 exe。见 `docs/TODO.md`「附加」。
+
 ## 子项目总览
 
 | # | 子项目 | 状态 |

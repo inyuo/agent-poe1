@@ -26,8 +26,11 @@ agent-poe1/
 │   │   ├── runtimeDirs.ts
 │   │   ├── parsePobResult.ts
 │   │   ├── ProcessRunner.ts     # 接口
-│   │   └── PobSidecar.ts
-│   ├── main/                    # index.ts / ipc.ts / safeStorage.ts / nodeProcessRunner.ts
+│   │   ├── PobSidecar.ts
+│   │   ├── llmConfig.ts         # 通用大模型 API 配置纯逻辑（OpenAI 兼容；key 不回显/不进 pob）
+│   │   └── llmConfigStore.ts    # LLM 配置本地存储（注入 SecretBox=safeStorage + fs；key 加密落盘/仅内存）
+│   ├── main/                    # index.ts / ipc.ts / safeStorage.ts / nodeProcessRunner.ts / stopPobDaemon.ts
+│   │                            # + llmConfigStore.ts / llmClient.ts / llmIpc.ts（通用大模型 API 配置；key safeStorage 加密，不进 renderer/日志/命令行）
 │   ├── preload/index.ts
 │   └── renderer/                # index.html + renderer.js（纯前端，不编译 TS）
 ├── tests/core/*.test.ts         # node --test

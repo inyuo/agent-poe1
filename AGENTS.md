@@ -56,6 +56,7 @@ npm run dist:win   # electron-builder --win
 1. Electron `contextIsolation`+`sandbox`+`nodeIntegration:false`+CSP+preload 白名单。
 2. `spawn(数组, 无 shell, windowsHide, UTF-8)`；超时/取消；并发上限；退出码映射；**不假装成功**。
 3. **凭证只本机**；不进 renderer/日志/仓库/命令行；脱敏；仅经子进程 env 注入；不打印明文；不 `printenv`。
+   - **通用大模型 API（可选，feature/llm-config）**：LLM API key 仅 main 进程持有；Electron `safeStorage` 加密落盘；不可用时仅内存不落明文；**不进 renderer/日志/命令行/URL/body/pob 子进程**（`LLM_API_KEY` 入 `SECRET_ENV_KEYS`）；无 `get-key` IPC；软件内「大模型 API 配置」入口；通用 OpenAI 兼容；仅用户主动触发、最小 ping、不自动发数据；不重写 pob PoE 逻辑。
 4. **只读**；**不注入游戏客户端 / 不改内存 / 不模拟按键**；**交易只读**；**不绕 Cloudflare**；**不爬榜**。
 5. **不打包未授权数据**（PobTools 1GB 等）；**不提交密钥/证书/cookie**；**不提交引擎二进制**；**不提交 `node_modules`/`dist`**。
 6. **不调 `api.github.com`**；**不绕 Cloudflare**。

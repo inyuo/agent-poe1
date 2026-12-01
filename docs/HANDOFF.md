@@ -59,6 +59,16 @@ Electron 三进程 + `pob.exe` sidecar；core 纯函数 + `ProcessRunner` 注入
 - **离线诚实**：不声称未运行的检查通过。**现经 Clash 代理已真实 `npm install` + `npm run typecheck` + `npm run build` + `npm run dist:win`（`dist-installer`）+ `git push`**；仍未 `npm run start` 真机 GUI、`pob bootstrap` 真引擎、`pob.exe` bundle、Windows 运行。`npm test` 106/106。
 - **GPL**：不闭源；不打包未授权数据；不把 pob2(GPL-3.0-only) 混入 pob1 许可；我不是律师。
 
+## 附加节点：通用大模型 API 配置（feature/llm-config，可选默认关闭）
+
+- **需求**：提供 exe 直接打开；如使用大模型调用，须支持**通用大模型 API 配置** + **软件内配置入口**。本应用本身不调用大模型；实现为**可选、默认关闭**的通用 OpenAI 兼容 API 配置。
+- **当前状态**：子项目 1 之上增量；`npm test` **126/126**；typecheck/build/dist:win 通过；exe 产物 `dist-installer/POE1 Agent-0.1.0-x64.exe`（NSIS per-user）+ `...-portable.exe` + `win-unpacked/POE1 Agent.exe`；**真机 GUI/safeStorage/真实 provider 未验证**。
+- **exe**：见 `docs/` + `npm run dist:win`；未签名（SmartScreen）；per-user 不需管理员；本环境经 npmmirror `ELECTRON_MIRROR`/`ELECTRON_BUILDER_BINARIES_MIRROR`。
+- **架构**：`src/core/llmConfig.ts` + `src/core/llmConfigStore.ts` + `src/main/llmConfigStore.ts` + `src/main/llmClient.ts` + `src/main/llmIpc.ts`；preload `llmGetConfig/llmSetConfig/llmClearApiKey/llmTest`；renderer「大模型 API 配置」面板；`LLM_API_KEY` 入 `SECRET_ENV_KEYS`。
+- **安全**：API key 仅 main；Electron `safeStorage` 加密落盘；不可用→仅内存不落明文；不进 renderer/日志/命令行/URL/body；无 get-key IPC；只 `Authorization` header；baseUrl http/https 无 userinfo/hash；错误脱敏；不自动发数据；IPC 白名单 sanitize；per-user `<userData>/llm`。
+- **配置入口**：应用窗口「大模型 API 配置」：启用、Base URL、Model、API Key（password，不回填）、保存/清除 key/测试连接。
+- **分支**：`feature/llm-config`（不在 main 实现）；每节点更新 docs + commit + 尝试 push；本环境 GitHub 连通/凭证未验证，不声称已同步。
+
 ## 文档索引
 
 `docs/README.md`。AGENTS/CLAUDE/README/THIRD_PARTY + docs/{TODO,PROGRESS,HANDOFF,ARCHITECTURE,DEVELOPMENT,STRUCTURE,README} + docs/superpowers/{specs,plans}。

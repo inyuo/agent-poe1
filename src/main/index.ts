@@ -9,6 +9,9 @@ import { pobRuntimeDirFor } from '../core/runtimeDirs.ts';
 import type { Platform } from '../core/types.ts';
 import { NodeProcessRunner } from './nodeProcessRunner.ts';
 import { registerPobIpc } from './ipc.ts';
+import { registerLlmIpc } from './llmIpc.ts';
+import { createLlmConfigStore } from './llmConfigStore.ts';
+import type { LlmConfigStore } from '../core/llmConfigStore.ts';
 import { stopPobDaemon } from './stopPobDaemon.ts';
 import { appSafeStorage } from './safeStorage.ts';
 
@@ -19,6 +22,7 @@ const platform = process.platform as Platform;
 let mainWindow: BrowserWindow | null = null;
 let sidecar: PobSidecar | null = null;
 let pobRuntimeDir = '';
+let llmStore: LlmConfigStore | null = null;
 
 // ---- 单实例 ----
 const gotLock = app.requestSingleInstanceLock();
@@ -90,10 +94,14 @@ async function onReady(): Promise<void> {
     });
   }
 
-  // safeStorage 预留探测（不存凭证）
+  // safeStorage 探测（不存凭证；LLM key 用 safeStorage 加密落盘，见 llmConfigStore）
   void appSafeStorage.isEncryptionAvailable();
 
   registerPobIpc(() => sidecar);
+
+  // 通用大模型 API 配置（可选，默认关闭；key 仅 main 持有 + safeStorage 加密；不进 renderer/日志/命令行）
+  llmStore = createLlmConfigStore(app.getPath('userData'));
+  registerLlmIpc(() => llmStore);
   createWindow();
 }
 
@@ -111,4 +119,4 @@ function createWindow(): void {
   void mainWindow.loadFile(join(__dirname, '..', 'renderer', 'index.html'));
 }
 
-export { sidecar, pobRuntimeDir, appSafeStorage };
+export { sidecar, pobRuntimeDir, appSafeStorage, llmStore };
