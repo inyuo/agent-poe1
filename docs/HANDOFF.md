@@ -56,7 +56,7 @@ Electron 三进程 + `pob.exe` sidecar；core 纯函数 + `ProcessRunner` 注入
 - **不在 main 上实现**；（早前选 feature 分支代替独立 worktree；现已改为 feature 分支 + 远端同步）。
 - **每节点同步 remote + 更新文档/待办/进度 + 无痕切换**（用户硬性要求）。
 - **易刷登录无法核实**；参考 pob4agents 登录态；不编造。
-- **离线诚实**：不 `npm install`/`tsc`/Electron/`pob`/`dist`/`push` → 不声称通过；`node --test tests/core` 真实运行。
+- **离线诚实**：不声称未运行的检查通过。**现经 Clash 代理已真实 `npm install` + `npm run typecheck` + `npm run build` + `npm run dist:win`（`dist-installer`）+ `git push`**；仍未 `npm run start` 真机 GUI、`pob bootstrap` 真引擎、`pob.exe` bundle、Windows 运行。`npm test` 106/106。
 - **GPL**：不闭源；不打包未授权数据；不把 pob2(GPL-3.0-only) 混入 pob1 许可；我不是律师。
 
 ## 文档索引
