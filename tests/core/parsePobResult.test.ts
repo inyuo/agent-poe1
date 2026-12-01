@@ -51,7 +51,7 @@ test('exit nonzero + 429 -> rate-limited', () => {
 });
 
 test('stderr is redacted in error', () => {
-  const r = parsePobStdout('', 1, 'fail POESESSID=deadbeef', [], ['deadbeef']);
+  const r = parsePobStdout('', 1, 'fail POESESSID=deadbeef', ['deadbeef']);
   assert.ok(!String(r.error?.stderr).includes('deadbeef'));
   assert.ok(!r.error?.message.includes('deadbeef'));
 });

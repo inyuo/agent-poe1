@@ -28,3 +28,4 @@ PobTools/
 *.luaJIT
 pob.exe
 pob2.exe
+dist-installer/

@@ -21,7 +21,7 @@
   "devDependencies": {
     "electron": "33.4.11",
     "electron-builder": "25.1.8",
-    "typescript": "5.7.3"
+    "typescript": "5.8.3"
   },
   "pob": {
     "package": "pob4agents",
@@ -29,5 +29,8 @@
     "cli": "pob",
     "windowsExe": "pob.exe",
     "license": "GPL-3.0-or-later"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
   }
 }
