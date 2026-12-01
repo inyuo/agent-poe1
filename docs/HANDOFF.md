@@ -16,7 +16,9 @@
 - **remote `origin`**：`https://github.com/inyuo/agent-poe1.git`。
 - **feature 分支**：`feature/agent-poe1-shell`（不在 main 上实现）。
 - **每节点**：更新 docs → `git add -A` → `git commit` → **尝试 `git push origin <branch>`**。
-- **本环境**：github 超时 + 无凭证 → **推送可能失败；必须如实说明，不声称已同步**。在联网 + 已配置凭证的机器上重试 `git push`。
+- **本机 Clash Verge（mihomo）代理**：`git push` 需 `git config http.proxy http://127.0.0.1:7897 && git config https.proxy http://127.0.0.1:7897`（Clash Verge mixed 端口 7897；7890/7891 不通）。否则 `github.com:443` 超时。
+- **分支**：已 `git branch -M main` → **`main`**；tracking `origin/main`；`git push -u origin main` 已成功（`HEAD==origin/main`）。
+- **POB 代理**（`pob` 引擎下载，和 `git` 代理不同）：`POB_PROXY` / `pob bootstrap --proxy` / `POB_GITHUB_MIRROR`.
 - 不 force-push、不重写共享历史、不提交密钥/证书/cookie/未授权数据/引擎二进制/node_modules/dist。
 
 ## 已做到哪（Task 1–13 状态见 plan checkbox）
