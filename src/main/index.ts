@@ -11,6 +11,7 @@ import { NodeProcessRunner } from './nodeProcessRunner.ts';
 import { registerPobIpc } from './ipc.ts';
 import { stopPobDaemon } from './stopPobDaemon.ts';
 import { appSafeStorage } from './safeStorage.ts';
+import { installApplicationMenu } from './menu.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const APP_NAME = 'agent-poe1';
@@ -95,6 +96,7 @@ async function onReady(): Promise<void> {
 
   registerPobIpc(() => sidecar);
   createWindow();
+  installApplicationMenu(() => mainWindow);
 }
 
 function createWindow(): void {
