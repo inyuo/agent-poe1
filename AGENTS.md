@@ -37,7 +37,7 @@ resources/pob/ 随包 sidecar（pob.exe + 许可；不提交二进制/未授权�
 ## 命令
 
 ```bash
-npm install        # 需联网；本环境离线不可用
+npm install        # 需联网（离线环境不可用；有 Clash 代理用 http://127.0.0.1:7897 + ELECTRON_MIRROR；npm 11 可 npm approve-scripts electron）
 npm test           # node --test "tests/core/**/*.test.ts"（真实运行）
 npm run typecheck  # tsc --noEmit（需 node_modules）
 npm run build      # tsc + 复制 renderer → dist
@@ -70,7 +70,7 @@ npm run dist:win   # electron-builder --win
 
 - **remote**：`origin` = `https://github.com/inyuo/agent-poe1.git`。
 - **每完成一个节点**：提交 + **尝试推送**到 remote。**若网络不可达或无凭证，必须如实说明，不得声称已同步**。
-- **不在 main 上实现**；用 feature 分支。
+- **已 `git branch -M main`；`main` tracking `origin/main`；本项目用户要求 `main`。**（此前 feature→main；不 force-push。）
 - 不提交密钥/证书/cookie/未授权数据/引擎二进制/node_modules/dist。
 - 不重写共享历史、不 force-push、不删用户工作。
 
@@ -81,5 +81,5 @@ npm run dist:win   # electron-builder --win
 ## 诚实边界
 
 - **易刷**本地无法核实；参考 pob4agents 已验证登录态设计；不编造易刷细节。
-- **本环境**访问 GitHub/npm 超时；**不**声称未运行的 `npm install/typecheck/electron/pob/dist/push` 通过；`node --test "tests/core/**/*.test.ts"` 真实运行。
+- **网络因环境而异**：有的环境 github/npm 超时、离线；有的机器经 **Clash 代理 `http://127.0.0.1:7897`** 真实 `npm install/typecheck/build/dist:win/push/pull`；**不声称未运行的检查通过**；`node --test "tests/core/**/*.test.ts"` 真实运行；**`npm test` 当前 129/129**；仍未 `npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob.exe` bundle / Windows 运行 / 签名（除非本会话已跑并记录）。
 - **GPL**：我不是律师；发行前核对许可；不主张闭源。

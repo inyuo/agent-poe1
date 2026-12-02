@@ -3,7 +3,9 @@
 > 本文把**探索过程中真实发现的问题**、**尚未解决的事项**、**已修复项**、**诚实边界**集中记录，便于无痕切换与后续排查。
 > 原则：**不夸大、不声称未运行的检查通过、不隐藏已知问题**（见 `AGENTS.md` 离线诚实 + policy）。状态：`[x]` 已处理 / `[ ]` 待办 / `[~]` 部分。
 
-最近更新：2026-12-01。当前分支 `feature/llm-config`；`npm test` **129/129**；`npm run typecheck`；`npm run build`；`npm run dist:win` 在本会话真实通过。
+最近更新：2026-12-02。当前分支 `feature/llm-config`；`npm test` **129/129**；`npm run typecheck`；`npm run build`；`npm run dist:win` 在本会话真实通过。
+
+**2026-12-02 同步（pull latest）**：经本机 Clash `127.0.0.1:7897` `git fetch`/`merge origin/main`；`origin/main` `15ded92→69b87b0`（应用菜单 `src/main/menu.ts` File/Edit/View/Window/Help + Preferences 占位；**CSP `frame-ancestors` 从 meta 移到 HTTP header**；诚实 no-AI 说明；docs 进度同步）。**合并冲突已解决**（AGENTS/PROGRESS 测试命令与网络边界、`menu.ts` **no-AI vs `feature/llm-config` LLM 配置**措辞已诚实对齐）。发现远端 **`origin/feature/pob4agents-integration`** `b53858d`（**pob4agents safe integration + PoE login + model provider/AgentProvider**，43 files +3234），**本会话未合并**（与本分支 LLM/登录范围相邻，需单独评审）。**`git push`/`git pull` 本会话经代理成功，不声称无代理可达。**
 
 ---
 

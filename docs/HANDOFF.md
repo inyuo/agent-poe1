@@ -6,6 +6,8 @@
 
 - 项目根：`agent-poe1/`（GPL-3.0-or-later；Electron+TS；Windows 目标）。
 - **当前子项目**：1（应用壳 + pob sidecar）+ 附加 `feature/llm-config`（通用大模型 API 配置）。**当前节点**：Task 1–12 done + Task13（Electron）code+syntax；**`npm test` 129/129**（子项目1 基线 106 + LLM 23）；**最终整分支 review：With fixes（无 Critical；Important#1–#6 已 TDD 修复；minors deferred）**；**真机 `npm run start` GUI / 真实 `safeStorage` / 真实 `pob` / 真实 provider / 签名 未验证**（本会话 typecheck+build+dist:win+push 已通过）。**已知问题/文档漂移/待办见 `docs/KNOWN_ISSUES.md`。**
+
+**2026-12-02 同步**：经 Clash `127.0.0.1:7897` `git fetch`+`merge origin/main`（`origin/main` `15ded92→69b87b0`：应用菜单 + CSP `frame-ancestors` header + 诚实 no-AI + docs）；合并冲突已解决；`menu.ts` no-AI 与 `feature/llm-config` LLM 配置措辞对齐；typecheck + **129/129** + `dist:win` 通过；**`origin/feature/pob4agents-integration` `b53858d`（pob4agents + PoE 登录 + model provider）未合并，需单独评审**；提交 + 推送 `feature/llm-config`（经代理）。
 - spec：`docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`。
 - plan：`docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`（checkbox；**权威执行**）。
 - 参考项目本体：`../pob4agents-main/`（pob4agents，**不要改它**）。

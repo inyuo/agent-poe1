@@ -1,10 +1,10 @@
 # 整体项目进度（PROGRESS）
 
-最近更新：2026-11-30
+最近更新：2026-12-02
 
 ## 当前节点
 
-**子项目 1：Task 1–12 done + Task 13 code+syntax；`npm test` **106/106**；`node --check` ok；最终 review 进行中；**Task 13 真机 + `git push` 待联网/凭证**。** 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
+**子项目 1：Task 1–13 done；`npm test` **129/129**（feature/llm-config；origin/main 基线 106 + LLM 23；origin/main 本身 106/106）；`npm run typecheck`+`build`+`dist:win` 真实通过；最终 review With fixes；**`main`/`origin/main` `15ded92→69b87b0`；`feature/llm-config` 已合并 origin/main；`origin/feature/pob4agents-integration` 未合并**；**仍未** `npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob.exe` bundle / Windows 运行 / 代码签名。** 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
 
 **附加节点（feature/llm-config）**：通用大模型 API 配置 + 应用内配置入口（可选默认关闭；本应用不调用大模型）。`npm test` **129/129**；typecheck/build/dist:win 通过；产出 exe。**401 诊断修复：key `trim()` + 点“测试连接”先保存再测；HTTP 401 如实显示不伪装成功**。见 `docs/TODO.md`「附加」+ `docs/HANDOFF.md`。
 
@@ -12,7 +12,7 @@
 
 | # | 子项目 | 状态 |
 |---|---|---|
-| 1 | 应用壳 + pob sidecar（Windows Electron + `pob` + 安全 + 打包） | 进行中（Task 1–12 done + Task13 syntax；最终 review；见 `docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`） |
+| 1 | 应用壳 + pob sidecar（Windows Electron + `pob` + 安全 + 打包） | 基本完成（Task 1–13；最终 review With fixes；`dist:win` 真实；见 `docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`） |
 | 2 | 登录与会话（**易刷参考** + pob4agents 登录态；POESESSID/POE_COOKIE/POE_CN_*；安全存储；只读） | 未开始；**本环境无法核实易刷具体实现** |
 | 3 | 构筑导入 + `pob compare` 三基线 + 缺口 + `pob weights` | 未开始 |
 | 4 | 天赋树 `pob tree *` | 未开始 |
@@ -34,9 +34,9 @@
 
 ## 环境限制（诚实）
 
-- 本环境**访问 github.com 超时**（webfetch/git clone/curl 均失败）；**npm registry 离线**；**无 push 凭证**。
-- 因此 **`npm install`/`tsc` 真机/Electron/`pob bootstrap`/`npm run dist:win`/`git push` 未在此环境验证**；`node --test "tests/core/**/*.test.ts"` **真实运行**（Node 24）。
-- **不声称未运行的检查通过**；**不声称已推送**（推送失败会如实记录）。
+- **网络因环境而异**：有的环境 github.com 超时 / npm 离线 / 无 push 凭证；有的机器经 **本机 Clash Verge（mihomo）代理 `http://127.0.0.1:7897`**（`git http.proxy/https.proxy` + npm `proxy/https-proxy`；`ELECTRON_MIRROR`，本会话用 `https://registry.npmmirror.com/-/binary/electron/`）真实 `npm install`+`typecheck`+`build`+`dist:win`+`git push`+`git pull`。
+- **本会话实测**：`npm test` **129/129**；`npm run typecheck`；`npm run build`；`npm run dist:win`；合并 `origin/main`；推送（经代理）。**早期“离线不可验证”表述指当时环境，不适用于本会话；不声称每台机器都一样。**
+- **仍未验证**：`npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob.exe` bundle / Windows 运行 / 签名 / 真实 safeStorage / 真实 provider。**不声称未运行的检查通过**；**不声称已推送**（推送失败会如实记录）。
 
 ## Rulings（决策台账摘要；完整见 executing-plans ledger）
 
