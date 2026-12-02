@@ -21,6 +21,40 @@
     <button id="refresh" type="button">刷新 pob status</button>
     <hr />
     <pre id="out">加载中…</pre>
+    <hr />
+    <section id="agent-provider">
+      <h2>配置大模型 API</h2>
+      <form id="agent-provider-form">
+        <label>Provider <select id="agent-provider-kind"><option value="openai-compatible">OpenAI-compatible</option><option value="anthropic">Anthropic</option><option value="custom">自定义</option></select></label>
+        <label>Base URL <input id="agent-provider-base-url" type="url" autocomplete="off" placeholder="https://api.example.com/v1" /></label>
+        <label>Model <input id="agent-provider-model" type="text" autocomplete="off" /></label>
+        <label>API key <input id="agent-provider-api-key" type="password" autocomplete="off" /></label>
+        <button type="submit">保存配置</button>
+        <button id="agent-provider-clear" type="button">清除配置</button>
+      </form>
+      <label>Prompt <textarea id="agent-provider-prompt" rows="4"></textarea></label>
+      <button id="agent-provider-call" type="button">调用模型</button>
+      <pre id="agent-provider-output"></pre>
+      <pre id="agent-provider-status">大模型配置加载中…</pre>
+    </section>
+    <hr />
+    <section id="login">
+      <h2>登录</h2>
+      <form id="login-form">
+        <label>服务器 <select id="poe-realm"><option value="global">国际服</option><option value="tw">台服</option><option value="cn">国服</option></select></label>
+        <label>登录方式 <select id="poe-auth-kind"><option value="public">公开 profile</option><option value="cookie">session cookie</option></select></label>
+        <label>账号 <input id="poe-account" type="text" autocomplete="off" /></label>
+        <label>角色 <input id="poe-character" type="text" autocomplete="off" /></label>
+        <label>League <input id="poe-league" type="text" autocomplete="off" /></label>
+        <label>session secret <input id="poe-session-secret" type="password" autocomplete="off" /></label>
+        <button type="submit">登录</button>
+        <button id="poe-logout" type="button">退出登录</button>
+      </form>
+      <button id="poe-list-characters" type="button">读取角色列表</button>
+      <button id="poe-get-raw-character" type="button">读取装备/天赋</button>
+      <pre id="poe-status">登录状态加载中…</pre>
+      <pre id="poe-out"></pre>
+    </section>
     <script src="./renderer.js"></script>
   </body>
 </html>

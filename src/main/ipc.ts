@@ -1,33 +1,28 @@
-import { ipcMain } from 'electron';
+import * as electron from 'electron';
+import type { IpcMain } from 'electron';
+
+import type { PobCapabilityCatalog } from '../core/PobCapabilityCatalog.ts';
+import type { PobCliResolution } from '../core/PobCliResolver.ts';
+import { PobIntegration } from '../core/PobIntegration.ts';
+import type { PobConnection } from '../core/PobConnection.ts';
+import type { PobExecuteRequest } from '../core/PobExecutePolicy.ts';
 import type { PobSidecar } from '../core/PobSidecar.ts';
 import type { PobResult } from '../core/types.ts';
 
 const MAX_LOCALE_LEN = 16;
 const ALLOWED_LOCALES = new Set(['zh-CN', 'zh-TW', 'en']);
+type IpcHandleTarget = Pick<IpcMain, 'handle'>;
+
+const electronIpcMain = (electron as unknown as { ipcMain?: IpcHandleTarget }).ipcMain;
 
 /** 受控 IPC：白名单 + 输入校验；renderer 不可见 secret/spawn。 */
-export function registerPobIpc(getSidecar: () => PobSidecar | null): void {
-  ipcMain.handle('pob:status', async (): Promise<PobResult> => {
-    const sc = getSidecar();
-    if (!sc) return notReady();
-    return sc.status();
-  });
+export function registerPobIpc(getSidecar: () => PobSidecar | null, ipc: IpcHandleTarget = electronIpcMain ?? missingIpcMain()): void {
+  const integrationFor = (): PobIntegration => new PobIntegration({ sidecar: getSidecar() });
 
-  ipcMain.handle('pob:version', async (): Promise<PobResult<string>> => {
-    const sc = getSidecar();
-    if (!sc) return notReady<string>();
-    return sc.version();
-  });
-
-  ipcMain.handle('pob:bootstrap', async (_e, opts?: unknown): Promise<PobResult> => {
-    const sc = getSidecar();
-    if (!sc) return notReady();
-    // 仅允许 {fromDir?:string, noZh?:boolean, proxy?:string}；不透传任意 env/args/secret
-    const o = sanitizeBootstrap(opts);
-    return sc.bootstrap(o);
-  });
-
-  ipcMain.handle('pob:lang', async (_e, locale?: unknown): Promise<PobResult> => {
+  ipc.handle('pob:status', async (): Promise<PobResult> => integrationFor().status());
+  ipc.handle('pob:version', async (): Promise<PobResult<string>> => integrationFor().version());
+  ipc.handle('pob:bootstrap', async (_e, opts?: unknown): Promise<PobResult> => integrationFor().bootstrap(sanitizeBootstrap(opts)));
+  ipc.handle('pob:lang', async (_e, locale?: unknown): Promise<PobResult> => {
     const sc = getSidecar();
     if (!sc) return notReady();
     if (typeof locale !== 'string' || locale.length > MAX_LOCALE_LEN || !ALLOWED_LOCALES.has(locale)) {
@@ -35,6 +30,10 @@ export function registerPobIpc(getSidecar: () => PobSidecar | null): void {
     }
     return sc.lang(locale);
   });
+  ipc.handle('pob:resolveCli', async (): Promise<PobCliResolution> => integrationFor().resolveCli());
+  ipc.handle('pob:connection', async (): Promise<PobConnection> => integrationFor().connection());
+  ipc.handle('pob:capabilities', async (): Promise<PobResult<PobCapabilityCatalog>> => integrationFor().capabilities());
+  ipc.handle('pob:execute', async (_e, req?: unknown): Promise<PobResult> => integrationFor().execute(sanitizePobExecuteRequest(req)));
 }
 
 function notReady<T = unknown>(): PobResult<T> {
@@ -49,4 +48,23 @@ function sanitizeBootstrap(opts: unknown): { fromDir?: string; noZh?: boolean; p
   if (typeof o.noZh === 'boolean') out.noZh = o.noZh;
   if (typeof o.proxy === 'string' && o.proxy.length <= 2048) out.proxy = o.proxy;
   return out;
+}
+
+function sanitizePobExecuteRequest(req: unknown): PobExecuteRequest {
+  if (!req || typeof req !== 'object') return { command: [] };
+  const o = req as Record<string, unknown>;
+  const command = Array.isArray(o.command) ? o.command : [];
+  const args = Array.isArray(o.args) ? o.args : [];
+  return {
+    command,
+    args,
+    ...(typeof o.json === 'boolean' ? { json: o.json } : {}),
+    ...(typeof o.parseJson === 'boolean' ? { parseJson: o.parseJson } : {}),
+    ...(typeof o.timeoutMs === 'number' && Number.isFinite(o.timeoutMs) ? { timeoutMs: o.timeoutMs } : {}),
+    ...(typeof o.cwd === 'string' && o.cwd.length <= 4096 ? { cwd: o.cwd } : {}),
+  };
+}
+
+function missingIpcMain(): IpcHandleTarget {
+  throw new Error('electron ipcMain is not available');
 }

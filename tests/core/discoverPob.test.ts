@@ -99,6 +99,33 @@ test('bundledPaths may be directories; scans exeNames inside', () => {
   assert.equal(r?.exePath, 'C:\\app\\resources\\pob\\pob.exe');
 });
 
+test('empty directory named pob is not returned as exePath', () => {
+  const r = discoverPob({
+    platform: 'darwin',
+    bundledPaths: ['/app/resources/pob'],
+    pathDirs: [],
+    knownLocations: [],
+    exeNames: ['pob'],
+    exists: (p) => p === '/app/resources/pob',
+    isFile: () => false,
+  });
+  assert.equal(r, null);
+});
+
+test('empty directory named pob does not hide nested pob file', () => {
+  const r = discoverPob({
+    platform: 'darwin',
+    bundledPaths: ['/app/resources/pob'],
+    pathDirs: [],
+    knownLocations: [],
+    exeNames: ['pob'],
+    exists: (p) => p === '/app/resources/pob' || p === '/app/resources/pob/pob',
+    isFile: (p) => p === '/app/resources/pob/pob',
+  });
+  assert.equal(r?.source, 'bundled');
+  assert.equal(r?.exePath, '/app/resources/pob/pob');
+});
+
 test('does not mutate inputs', () => {
   const bundledPaths = ['C:\\a'];
   const pathDirs = ['C:\\bin'];

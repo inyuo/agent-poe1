@@ -33,6 +33,11 @@ export interface PobError {
 /** `pob` 失败分类。 */
 export type PobErrorKind =
   | 'not-found' // 找不到 pob 可执行文件 / spawn ENOENT
+  | 'not-configured' // 未配置 pob 可执行文件
+  | 'not-a-file' // pob 可执行文件目标不是文件
+  | 'not-executable' // pob 可执行文件不可执行
+  | 'unsupported-platform' // 当前平台不支持该 pob 可执行文件
+  | 'unsupported-version' // pob4agents 版本不满足要求
   | 'not-bootstrapped' // 引擎未 bootstrap
   | 'timeout' // 超时已 kill
   | 'cancelled' // AbortSignal 取消
