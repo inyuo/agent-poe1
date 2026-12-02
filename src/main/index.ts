@@ -109,6 +109,10 @@ function createWindow(): void {
     },
   });
   void mainWindow.loadFile(join(__dirname, '..', 'renderer', 'index.html'));
+  // 开发模式（未打包）自动打开独立 DevTools；打包后不弹。macOS: Cmd+Option+I。
+  if (!app.isPackaged) {
+    try { mainWindow.webContents.openDevTools({ mode: 'detach' }); } catch { /* ignore */ }
+  }
 }
 
 export { sidecar, pobRuntimeDir, appSafeStorage };
