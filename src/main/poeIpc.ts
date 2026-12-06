@@ -1,6 +1,7 @@
 import type { PoeApiClient, PoeApiRealm, PoeApiResult, PoeRawCharacter } from '../core/PoeApiClient.ts';
 import type { PoeApiTarget } from '../core/PoeApiClient.ts';
 import { sanitizePoeSession, type PoeAuthKind, type PoeRealm } from '../core/PoeSession.ts';
+import { extractPoeSessid } from '../core/PoeApiClient.ts';
 import type { PoeAuthStatus, PoeAuthStore, PoeLoginInput } from './poeAuthStore.ts';
 
 export interface PoeIpcTarget {
@@ -27,6 +28,8 @@ export function registerPoeIpc(opts: RegisterPoeIpcOptions): void {
       hasSecret: st.hasSecret,                 // secret 文件是否存在
       secretDecryptable: secret != null,       // 能否用 safeStorage 解密（**不返回内容**）
       secretLength: secret ? secret.length : 0, // 长度（非内容）
+      poeSessidExtracted: extractPoeSessid(secret) != null, // 能否提取 POESESSID（**不返回 value**）
+      poeSessidLength: extractPoeSessid(secret)?.length ?? 0,
       hasSession: st.configured,
       realm: st.session?.realm ?? null,
       authKind: st.session?.authKind ?? null,
