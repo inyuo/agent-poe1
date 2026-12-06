@@ -34,6 +34,13 @@ export function registerPobIpc(getSidecar: () => PobSidecar | null, ipc: IpcHand
   ipc.handle('pob:connection', async (): Promise<PobConnection> => integrationFor().connection());
   ipc.handle('pob:capabilities', async (): Promise<PobResult<PobCapabilityCatalog>> => integrationFor().capabilities());
   ipc.handle('pob:execute', async (_e, req?: unknown): Promise<PobResult> => integrationFor().execute(sanitizePobExecuteRequest(req)));
+  // `pob load` read-only 构筑导入（pob4agents PoE1；PobExecutePolicy no apply/secret；不重写 codec；不传 secret 给 pob）
+  ipc.handle('pob:load', async (_e, req?: unknown): Promise<PobResult> => {
+    const { sanitizePobLoad, pobLoadArgs } = await import('../core/pobLoad.ts');
+    const r = sanitizePobLoad(req);
+    const args = pobLoadArgs(r);
+    return integrationFor().execute({ command: [args[0]], args: args.slice(1), json: true, parseJson: true });
+  });
 }
 
 function notReady<T = unknown>(): PobResult<T> {

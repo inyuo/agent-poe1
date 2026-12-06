@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('agentPoe1', {
   connection: () => ipcRenderer.invoke('pob:connection'),
   capabilities: () => ipcRenderer.invoke('pob:capabilities'),
   execute: (req) => ipcRenderer.invoke('pob:execute', sanitizeExecute(req)), // main 端 PobExecutePolicy 收口；非任意 spawn
+  pobLoad: (req) => ipcRenderer.invoke('pob:load', sanitizePobLoadReq(req)), // `pob load` read-only
   pobSetPath: (p) => ipcRenderer.invoke('pob:setPath', typeof p === 'string' ? p : undefined), // 用户配置 pob 安装目录/pob.exe；仅发现；不传 pob 子进程
   pobClearPath: () => ipcRenderer.invoke('pob:clearPath'),
   pobGetPath: () => ipcRenderer.invoke('pob:getPath'),
@@ -109,6 +110,15 @@ function sanitizePoeRawCharacter(input) {
   if (typeof input.characterName === 'string') out.characterName = input.characterName;
   if (typeof input.league === 'string') out.league = input.league;
   if (input.apiRealm === 'pc' || input.apiRealm === 'xbox' || input.apiRealm === 'sony' || input.apiRealm === 'cn') out.apiRealm = input.apiRealm;
+  return out;
+}
+
+function sanitizePobLoadReq(req) {
+  if (!req || typeof req !== 'object') return {};
+  const out = {};
+  for (const k of ['source','charName','league','stage','spec','itemSet','skillSet','target']) if (typeof req[k] === 'string') out[k] = req[k];
+  if (typeof req.clipboard === 'boolean') out.clipboard = req.clipboard;
+  if (typeof req.realm === 'string') out.realm = req.realm;
   return out;
 }
 
