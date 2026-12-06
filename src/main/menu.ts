@@ -1,8 +1,7 @@
 import { Menu, dialog, type BrowserWindow, type MenuItemConstructorOptions } from 'electron';
 
 /** 应用菜单。
- * **pob/PoE 构筑功能不调用大模型、不自动发数据**；模型实际调用仅可选、用户主动（`agent-provider:call`/`llm:test`）；提供模型配置入口：
- *   `feature/llm-config` 可选通用 OpenAI 兼容 LLM API「大模型 API 配置」+ `feature/pob4agents-integration` `agent-provider` model provider。
+ * **pob/PoE 功能不调用大模型、不自动发数据**；`llm:test` 仅用户主动最小 ping；**大模型 API 统一 `feature/llm-config`「大模型 API 配置」**；**不再有第二个 model provider**。
  * **API key 仅本机 `safeStorage`；不进 renderer/日志/命令行/`pob`/`pob4agents`；不暴露任意 renderer 网络/spawn。** */
 export function installApplicationMenu(getWindow: () => BrowserWindow | null): void {
   const isMac = process.platform === 'darwin';
@@ -14,7 +13,7 @@ export function installApplicationMenu(getWindow: () => BrowserWindow | null): v
       label: '文件',
       submenu: [
         { label: '偏好设置…', accelerator: 'CmdOrCtrl+,', click: () => void showPrefs(getWindow()) },
-        { label: '配置大模型 API', click: () => focusSection(getWindow(), 'agent-provider') },
+        { label: '配置大模型 API', click: () => focusSection(getWindow(), 'llm-config') },
         { label: '登录', click: () => focusSection(getWindow(), 'login') },
         { type: 'separator' },
         isMac ? { role: 'close' } : { role: 'quit' },
@@ -58,7 +57,7 @@ async function showPrefs(win: BrowserWindow | null): Promise<void> {
       '偏好设置（此菜单为占位；大模型 API 配置见主界面「大模型 API 配置」面板，已持久化 per-user）。\n' +
       '可手动设置 pob 环境变量（仅本机、不打印明文）：POB_LANG(zh-CN/zh-TW/en)、POB_PROXY、POB_GITHUB_MIRROR、POB_OFFLINE=1、POB_RUNTIME_DIR；本机 Clash 代理 http://127.0.0.1:7897；pob bootstrap [--from-dir][--no-zh][--proxy]。\n' +
       '登录/凭证安全存储：safeStorage 本机加密；PoE session 不进 renderer/日志/命令行/pob；只读；不绕 Cloudflare；`login` 登录。\n' +
-      '大模型 API：**pob/PoE 功能不调用大模型、不自动发数据**；模型实际调用仅可选、用户主动（`agent-provider:call`/`llm:test`）；两套可选配置并存——(a) `feature/llm-config` 通用 OpenAI 兼容 LLM API + API key；(b) `agent-provider` model provider（pob4agents-integration）；key 仅本机 safeStorage，不进 renderer/logs/args/repo/`pob`，不向 `pob4agents` 传模型 key；外部 agent 自行配置模型，agent 接口=子项目 7。',
+      '大模型 API：**pob/PoE 功能不调用大模型、不自动发数据**；`llm:test` 仅用户主动最小 ping；**大模型 API 配置统一 `feature/llm-config`「大模型 API 配置」**；**不再有第二个 model provider（agent-provider）面板/IPC**；通用 OpenAI 兼容 + API key；key 仅本机 safeStorage，不进 renderer/logs/args/repo/`pob`，不向 `pob4agents` 传模型 key；外部 agent 自行配置模型，agent 接口=子项目 7。',
   };
   await (win ? dialog.showMessageBox(win, opts) : dialog.showMessageBox(opts));
 }

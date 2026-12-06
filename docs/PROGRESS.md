@@ -11,7 +11,7 @@
 
 **`feature/llm-config`**：通用 OpenAI 兼容 LLM API + 应用内配置入口（可选默认关闭）+ `llm:*` + key `trim()` + 点“测试连接”先保存再测 + **HTTP 401 如实不伪装成功** + `LLM_API_KEY`；产出 exe。
 
-**`feature/pob4agents-integration`（已合并）**：`PobCliResolver/PobConnection/PobCapabilityCatalog/PobExecutePolicy/PobIntegration` safe `pob:*`；`pob4agents ALL` scope selected but **not fully migrated**；no `pob2`; no `--apply`; no trade write; no `pob self-update`；`PoeSession/PoeApiClient/PoeAuthStore/poe:*` `登录` UI + raw no-`pob` PoE + `safeStorage` no secret renderer **no `pob` secret injection yet**；`AgentProvider/AgentProviderClient/AgentProviderStore/agent-provider:*` `配置大模型 API` + **actual `agent-provider:call`** OpenAI-compatible+Anthropic+custom streaming no key output no `pob` forwarding；默认 `openai-compatible`+modelscope+`stream=true` **no default API key**。**与 `feature/llm-config` `llmConfig*` 并存，后续收敛命名。**
+**`feature/pob4agents-integration`（已合并）**：`PobCliResolver/PobConnection/PobCapabilityCatalog/PobExecutePolicy/PobIntegration` safe `pob:*`；`pob4agents ALL` scope selected but **not fully migrated**；no `pob2`; no `--apply`; no trade write; no `pob self-update`；`PoeSession/PoeApiClient/PoeAuthStore/poe:*` `登录` UI + raw no-`pob` PoE + `safeStorage` no secret renderer **no `pob` secret injection yet**；**重复 model provider 面板/IPC 已移除，大模型 API 统一 `feature/llm-config`**；已移除 `AgentProvider*`/`agentProvider*` 源码+测试。
 
 **仍未** `npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob.exe` bundle / Windows `dist:win`/运行 / 代码签名 / 真实 safeStorage / 真实 provider / 真实 PoE 登录 smoke / 真实模型 smoke / `pob4agents ALL` / `BuildDiff`/`PriceEstimate`. **不声称未运行的检查通过。**
 
@@ -39,7 +39,7 @@
 - 文档：AGENTS/CLAUDE/README/THIRD_PARTY + docs/* + docs/superpowers/*。
 - 用户指令已纳入：**remote inyuo/agent-poe1 + 每节点同步 + 待办/进度/文档及时更新 + 无痕切换 IDE 文档**。
 - **2026-12-02 `pob4agents` safe integration**：`docs/superpowers/plans/2026-12-02-agent-poe1-pob4agents-integration.md`；`PobCliResolver`, `PobConnection`, `PobCapabilityCatalog`, `PobExecutePolicy`, `PobIntegration`, `PoeSession`, `PoeApiClient`, `PoeAuthStore`, `PoeIpc`, `AgentProvider`, `AgentProviderClient`, `AgentProviderStore`, `AgentProviderIpc`.
-- **大模型 API**：用户确认 `配置大模型 API` UI + actual `agent-provider:call`; no model key in `pob`; `PobExecutePolicy` no `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`; no `api.github.com`.
+- **大模型 API**：**统一 `feature/llm-config` `llm-*`；不再有第二个 model provider（`agent-provider`）**；`llm:test` 仅用户主动最小 ping；no model key in `pob`; `PobExecutePolicy` no `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`; no `api.github.com`.
 
 ## 环境限制（诚实）
 

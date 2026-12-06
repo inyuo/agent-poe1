@@ -16,11 +16,9 @@ import { appSafeStorage } from './safeStorage.ts';
 import { installApplicationMenu } from './menu.ts';
 import { resolvePobCliFromApp } from './pobCliDiscovery.ts';
 import { PoeApiClient } from '../core/PoeApiClient.ts';
-import { AgentProviderClient } from '../core/AgentProviderClient.ts';
 import { PoeAuthStore } from './poeAuthStore.ts';
 import { registerPoeIpc } from './poeIpc.ts';
-import { AgentProviderStore } from './agentProviderStore.ts';
-import { registerAgentProviderIpc } from './agentProviderIpc.ts';
+// feature/llm-config 统一大模型 API；已移除重复 model provider AgentProviderStore/AgentProviderClient/registerAgentProviderIpc
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const APP_NAME = 'agent-poe1';
@@ -112,14 +110,8 @@ async function onReady(): Promise<void> {
   const poeApiClient = new PoeApiClient((url, init) => fetch(url, init));
   registerPoeIpc({ store: poeAuthStore, apiClient: poeApiClient, ipc: ipcMain });
 
-  // model provider（pob4agents AgentProvider；**与 feature/llm-config 的通用 LLM 配置并存，后续收敛命名**）
-  const agentProviderStore = new AgentProviderStore({
-    configPath: join(app.getPath('userData'), 'agent-provider.json'),
-    secretPath: join(app.getPath('userData'), 'agent-provider.enc'),
-    crypto: appSafeStorage,
-  });
-  const agentProviderClient = new AgentProviderClient((url, init) => fetch(url, init));
-  registerAgentProviderIpc({ store: agentProviderStore, apiClient: agentProviderClient, ipc: ipcMain });
+  // **不再装配重复 model provider**；大模型 API 统一走 feature/llm-config `llmStore` + `llm:*`。
+  // 已删除重复 model provider `AgentProvider*`/`agentProvider*` 源码+测试；`agent-provider:*` IPC 不再存在。
   createWindow();
   installApplicationMenu(() => mainWindow);
 }

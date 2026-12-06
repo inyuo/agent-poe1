@@ -106,61 +106,11 @@
   (async () => {
     await refresh();
     loadLlmConfig();
-    await initAgentProvider();
     await initPoeLogin();
   })();
 })();
 
-// ---- feature/pob4agents-integration: model provider ----
-async function initAgentProvider() {
-  const form = document.getElementById('agent-provider-form');
-  const clear = document.getElementById('agent-provider-clear');
-  const callButton = document.getElementById('agent-provider-call');
-  const keyInput = document.getElementById('agent-provider-api-key');
-  const output = document.getElementById('agent-provider-output');
-
-  form?.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const input = {
-      providerKind: value('agent-provider-kind') || 'custom',
-      baseUrl: value('agent-provider-base-url'),
-      model: value('agent-provider-model'),
-      apiKey: value('agent-provider-api-key'),
-    };
-    try {
-      renderAgentProvider(await window.agentPoe1.agentProvider.configure(input));
-      if (keyInput) keyInput.value = '';
-    } catch (e) {
-      renderAgentProvider({ error: { message: String(e) } });
-    }
-  });
-
-  callButton?.addEventListener('click', async () => {
-    try {
-      const result = await window.agentPoe1.agentProvider.call({ messages: [{ role: 'user', content: value('agent-provider-prompt') }] });
-      if (output) output.textContent = JSON.stringify(result, null, 2);
-    } catch (e) {
-      if (output) output.textContent = JSON.stringify({ ok: false, error: { message: String(e) } }, null, 2);
-    }
-  });
-
-  clear?.addEventListener('click', async () => {
-    try {
-      renderAgentProvider(await window.agentPoe1.agentProvider.clear());
-      if (keyInput) keyInput.value = '';
-    } catch (e) {
-      renderAgentProvider({ error: { message: String(e) } });
-    }
-  });
-
-  try {
-    renderAgentProvider(await window.agentPoe1.agentProvider.status());
-  } catch (e) {
-    renderAgentProvider({ error: { message: String(e) } });
-  }
-}
-
-// ---- feature/pob4agents-integration: PoE 登录/会话 ----
+// ---- feature/pob4agents-integration: PoE 登录/会话（**不含重复 model provider；大模型 API 统一走 feature/llm-config**）----
 async function initPoeLogin() {
   const form = document.getElementById('login-form');
   const logout = document.getElementById('poe-logout');
@@ -224,10 +174,7 @@ function value(id) {
   return el && 'value' in el ? String(el.value) : '';
 }
 
-function renderAgentProvider(obj) {
-  const el = document.getElementById('agent-provider-status');
-  if (el) el.textContent = JSON.stringify(obj, null, 2);
-}
+// feature/llm-config 统一大模型 API；不再有 renderAgentProvider。
 
 function renderPoeStatus(obj) {
   const el = document.getElementById('poe-status');

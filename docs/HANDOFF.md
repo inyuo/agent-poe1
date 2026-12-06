@@ -5,7 +5,7 @@
 ## 你在哪
 
 - 项目根：`agent-poe1/`（GPL-3.0-or-later；Electron+TS；Windows 目标）。
-- **当前子项目**：1（应用壳 + pob sidecar）+ 附加 `feature/llm-config`（通用大模型 API 配置）+ **`feature/pob4agents-integration`（pob4agents safe integration + PoE 登录 + model provider）已合并**。**当前节点**：Task 1–13 done；pob `PobCliResolver/PobConnection/PobCapabilityCatalog/PobExecutePolicy/PobIntegration` safe `pob:*`; PoE `PoeSession/PoeApiClient/PoeAuthStore/poe:*`; model provider `AgentProvider/AgentProviderClient/AgentProviderStore/agent-provider:*` + actual `agent-provider:call`; **`feature/llm-config` 通用 OpenAI 兼容 LLM + `llm:*` + key trim/401**。**`npm test`：合并后以实测为准（`feature/llm-config` 129 + `pob4agents-integration` 174 单分支数；合并后跑 `npm test` 复核，不照抄）**。**最终整分支 review：With fixes**；**真机 `npm run start` GUI / 真实 `safeStorage` / 真实 `pob` / 真实 provider / 真实 PoE 登录 / 真实模型 smoke / `pob4agents ALL` / 签名 未验证**（本会话 typecheck+build+dist:win+push 已通过，合并后复核）。**不声称 `pob4agents ALL`；不声称 `pob` ready；不声称真实模型/PoE smoke。**已知问题见 `docs/KNOWN_ISSUES.md`。**
+- **当前子项目**：1（应用壳 + pob sidecar）+ 附加 `feature/llm-config`（通用大模型 API 配置）+ **`feature/pob4agents-integration`（pob4agents safe integration + PoE 登录）已合并**。**当前节点**：Task 1–13 done；pob `PobCliResolver/PobConnection/PobCapabilityCatalog/PobExecutePolicy/PobIntegration` safe `pob:*`; PoE `PoeSession/PoeApiClient/PoeAuthStore/poe:*`；**大模型 API 统一 `feature/llm-config` `llm-*`；不再有第二个 model provider（`agent-provider`）面板/IPC**；**`feature/llm-config` 通用 OpenAI 兼容 LLM + `llm:*` + key trim/401**。**`npm test` 合并后实测 184/184**。**最终整分支 review：With fixes**；**真机 `npm run start` GUI / 真实 `safeStorage` / 真实 `pob` / 真实 provider / 真实 PoE 登录 / 真实模型 smoke / `pob4agents ALL` / 签名 未验证**（本会话 typecheck+build+dist:win+push 已通过，合并后复核）。**不声称 `pob4agents ALL`；不声称 `pob` ready；不声称真实模型/PoE smoke。**已知问题见 `docs/KNOWN_ISSUES.md`。**
 - spec：`docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`。
 - plan：`docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`（checkbox；**权威执行**）。
 - 参考项目本体：`../pob4agents-main/`（pob4agents，**不要改它**）。
@@ -33,7 +33,7 @@
 3. `npm test`; `npm run typecheck`; `npm run build`; `npm run start`.（Windows PowerShell 用 `;`，不支持 `&&`）
 4. **当前 `pob`**：`POB_NOT_ON_PATH`（若无）；`POB_EXE`；`resources/pob` 无 `pob`/`pob.exe`；`pob4agents` not bundled；**真实 `pob bootstrap` / `pob status` / `pob help --json` smoke 是下一步**。
 5. `pob4agents` `ALL` 未完成；`PobSidecar` secrets 为空；`PoeAuthStore` session 不自动注入 `pob`；`PobExecutePolicy` no `--apply`; no trade write; no `pob self-update`.
-6. `AgentProvider` actual `agent-provider:call`；`feature/pob4agents-integration` 默认 `openai-compatible` + modelscope + `stream=true`；**no default API key**；`safeStorage`；不进 renderer/logs/args/repo/`pob`；**rotate any key pasted in chat**；**与 `feature/llm-config` `llmConfig*` 并存，后续收敛命名**。
+6. **大模型 API 统一 `feature/llm-config`；不再有第二个 model provider（`agent-provider`）面板/IPC**；`llm:test` 仅用户主动最小 ping；**no default API key**；`safeStorage`；不进 renderer/logs/args/repo/`pob`；**rotate any key pasted in chat**；`src/core/AgentProvider*` 源码+测试已移除。
 7. **真机验证**（本会话未做）：Node 24 联网机器；`npm run dist:win`（签名 `CSC_*`）；**真实 safeStorage / 真实 provider / 真实 PoE 登录 / 真实模型 smoke / `BuildSnapshot/BuildDiff/PriceEstimate` / `pob4agents ALL`**；每节点 `git add -A; git commit; git push origin feature/llm-config`。
 8. 子项目 2→8 见 `docs/TODO.md`（子项目 2 **易刷参考、本环境无法核实易刷、不编造**）。
 
@@ -66,7 +66,7 @@ Electron 三进程 + `pob.exe` sidecar；core 纯函数 + `ProcessRunner` 注入
 
 ## 附加节点：通用大模型 API 配置（feature/llm-config，可选默认关闭）
 
-- **需求**：提供 exe 直接打开；如使用大模型调用，须支持**通用大模型 API 配置** + **软件内配置入口**。**pob/PoE 功能不调用大模型、不自动发数据**；`feature/llm-config` 实现**可选、默认关闭**的通用 OpenAI 兼容 API 配置；模型实际调用另见已合并 `agent-provider:call`（用户主动）。
+- **需求**：提供 exe 直接打开；如使用大模型调用，须支持**通用大模型 API 配置** + **软件内配置入口**。**pob/PoE 功能不调用大模型、不自动发数据**；`feature/llm-config` 实现**可选、默认关闭**的通用 OpenAI 兼容 API 配置；**大模型 API 配置统一 `feature/llm-config`；不再有第二个 model provider；`llm:test` 仅用户主动最小 ping**。
 - **当前状态**：子项目 1 之上增量；`npm test` **129/129**；typecheck/build/dist:win 通过；exe 产物 `dist-installer/POE1 Agent-0.1.0-x64.exe`（NSIS per-user）+ `...-portable.exe` + `win-unpacked/POE1 Agent.exe`；**真机 GUI/safeStorage/真实 provider 未验证**。
 - **HTTP 401 `invalid_api_key` 排查**（界面 `❌ HTTP 401…missing or invalid API key`）：非本软件崩溃；服务端拒绝鉴权。常见：① 没保存就测（**已修复：点“测试连接”先保存当前表单再测**）② key 首尾空白/换行（**已修复：`trim()`**）③ key 与 Base URL/服务商/环境不匹配 ④ Base URL 前缀不对（含 `/v1` 等；只拼 `/chat/completions`）⑤ **Azure OpenAI 用 `api-key` header+`api-version`，当前固定 `Authorization: Bearer` 通用 OpenAI 兼容，不直接兼容**（需网关或后续 `apiStyle`）⑥ key 失效/无余额/无 model 权限 ⑦ `safeStorage` 不可用→key 仅内存重启需重填；`hasApiKey=false` 未存到。**401 不吞、不伪装成功；key 脱敏、不进日志/命令行/pob。**
 - **exe**：见 `docs/` + `npm run dist:win`；未签名（SmartScreen）；per-user 不需管理员；本环境经 npmmirror `ELECTRON_MIRROR`/`ELECTRON_BUILDER_BINARIES_MIRROR`。

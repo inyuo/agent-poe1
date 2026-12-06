@@ -8,7 +8,7 @@ export type LlmApiStyle = (typeof LLM_API_STYLES)[number];
 
 /** 非敏感配置（**不含 apiKey**）。 */
 export interface LlmConfig {
-  /** 是否启用（默认 false；**pob/PoE 功能不调用 LLM**；模型实际调用仅经可选 `agent-provider:call`/`llm:test` 用户主动触发）。 */
+  /** 是否启用（默认 false；**pob/PoE 功能不调用 LLM**；`llm:test` 仅用户主动触发最小 ping；不自动发数据；大模型 API 配置统一 `feature/llm-config`，不再有第二个 model provider）。 */
   enabled: boolean;
   /** 通用 OpenAI 兼容 API base URL，如 https://api.openai.com/v1、http://127.0.0.1:11434/v1。 */
   baseUrl: string;

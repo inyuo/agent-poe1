@@ -20,7 +20,7 @@ spec/plan：`/Users/jinyu/.opencode/plan/2026-12-02-agent-poe1-pob4agents-integr
 - [x] `PobExecutePolicy` + `PobIntegration`：`pob:execute` array `command/args`; no shell; no `--apply`; no trade write; no `pob self-update`; no silent update; no secret args; no `pob` key forwarding。
 - [x] `pob:resolveCli` / `pob:connection` / `pob:capabilities` / `pob:execute` IPC + preload safe API。
 - [x] `PoeSession` + `PoeApiClient` + `PoeAuthStore` + `poe:*` + `登录` UI：global/tw/cn；public + cookie；`POESESSID/POE_COOKIE`；`POE_CN_SESSID/POE_CN_COOKIE`；read-only `get-characters/get-items/get-passive-skills`；no `pob` required for raw；no password；no renderer secret；`safeStorage`；no `poe:getSecret`；no `pob` secret injection yet。
-- [x] `AgentProvider` + `AgentProviderClient` + `AgentProviderStore` + `agent-provider:*` + `配置大模型 API` UI：OpenAI-compatible / Anthropic / custom；**actual `agent-provider:call`**；OpenAI-compatible `stream=true` SSE；Anthropic non-stream；no key renderer/logs/args/repo/`pob`；`safeStorage`；no `agent-provider:getSecret`；no `api.github.com`。
+- [x] **重复 model provider（`AgentProvider*`/`agentProvider*` + `agent-provider:*` UI/IPC + `agent-provider:call`）已移除；大模型 API 配置统一 `feature/llm-config`「大模型 API 配置」**；通用 OpenAI 兼容；no key renderer/logs/args/repo/`pob`；`safeStorage`；no `api.github.com`。
 - [x] 默认大模型配置：`openai-compatible` + `https://api-inference.modelscope.cn/v1` + `deepseek-ai/DeepSeek-V4-Pro-0813` + `stream=true`；**no default API key**；user must rotate any key pasted in chat。
 - [x] `npm test` **174/174**；`npm run typecheck`；`npm run build`；`npm run start` Electron；`git diff --check`。
 - [ ] 真实 `pob4agents` PoE1 `pob` binary + license + `pob bootstrap` + `pob status` + `pob help --json` smoke；当前 `POB_NOT_ON_PATH`; `POB_EXE` unset; `resources/pob` no `pob`/`pob.exe`; no `pob4agents` bundle; no `pob` ready。
@@ -70,7 +70,7 @@ spec/plan 见 `docs/superpowers/`。TDD。
 
 ## 附加：通用大模型 API 配置 + 应用内配置入口（feature/llm-config，可选默认关闭）
 
-> 非原始子项目范围的增量；与"复用 pob、不重写 PoE 逻辑"不冲突。**pob/PoE 功能不调用大模型、不自动发数据**；此能力为用户/后续功能提供**通用大模型 API 配置**；模型实际调用另见已合并 `feature/pob4agents-integration` `agent-provider:call`。
+> 非原始子项目范围的增量；与"复用 pob、不重写 PoE 逻辑"不冲突。**pob/PoE 功能不调用大模型、不自动发数据**；此能力为用户/后续功能提供**通用大模型 API 配置**；模型实际调用另见已合并 `feature/pob4agents-integration` `llm:test` 仅用户主动最小 ping；不再有第二个 model provider。
 
 - [x] 纯逻辑 `src/core/llmConfig.ts`：`LlmConfig`/`PublicLlmConfig`（**不含 key**）、`DEFAULT_LLM_CONFIG`（disabled + OpenAI 兼容）、`validateLlmBaseUrl`（http/https、无 userinfo、无 hash、长度上限）、`normalizeLlmConfig`、`sanitizeLlmConfigPatch`（IPC 白名单+长度上限）、`buildChatCompletionsUrl`、`buildChatCompletionsRequest`（通用 OpenAI 兼容 `POST {base}/chat/completions` + `Authorization: Bearer`；**key 只进 header，不进 url/body；无 key 不加 header**）、`extractChatCompletionText`、`redactApiKey`、`toPublicLlmConfig`；TDD（106→126 测试）。
 - [x] 安全存储 `src/core/llmConfigStore.ts`：非敏感 `config.json`；**API key 加密落盘**（注入 `SecretBox`=Electron `safeStorage`）；**safeStorage 不可用→仅内存、不写明文**；损坏文件不抛；`getApiKey` **main-only 永不 IPC**；`setConfig` 不能写 key；TDD。

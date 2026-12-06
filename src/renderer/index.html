@@ -36,7 +36,7 @@
         OpenAI / DeepSeek / Moonshot / Qwen / 智谱 / OpenRouter / SiliconFlow / Ollama / LM Studio / vLLM…）。
         API Key <strong>仅本机加密存储（Electron safeStorage）</strong>，不进日志/命令行/渲染进程，<strong>不回显</strong>；
         安全存储不可用时仅本会话内存、不落明文。点“测试连接”仅发送最小 <code>ping</code>，不发送任何项目数据。
-        <strong>模型实际调用</strong>见下方 <code>agent-provider</code>（feature/pob4agents-integration），仅用户主动触发；不自动发送数据。
+        <strong>大模型 API 配置统一于此，不再有第二个 model provider 面板。</strong>
       </p>
 
       <label for="llm-enabled"><input type="checkbox" id="llm-enabled" /> 启用大模型 API</label>
@@ -58,24 +58,7 @@
       <p id="llm-status" class="hint">加载中…</p>
     </fieldset>
     <hr />
-
-    <!-- feature/pob4agents-integration: model provider + pob4agents + PoE 登录 -->
-    <section id="agent-provider">
-      <h2>配置大模型 API（model provider · pob4agents-integration）</h2>
-      <form id="agent-provider-form">
-        <label>Provider <select id="agent-provider-kind"><option value="openai-compatible">OpenAI-compatible</option><option value="anthropic">Anthropic</option><option value="custom">自定义</option></select></label>
-        <label>Base URL <input id="agent-provider-base-url" type="url" autocomplete="off" placeholder="https://api.example.com/v1" /></label>
-        <label>Model <input id="agent-provider-model" type="text" autocomplete="off" /></label>
-        <label>API key <input id="agent-provider-api-key" type="password" autocomplete="off" /></label>
-        <button type="submit">保存配置</button>
-        <button id="agent-provider-clear" type="button">清除配置</button>
-      </form>
-      <label>Prompt <textarea id="agent-provider-prompt" rows="4"></textarea></label>
-      <button id="agent-provider-call" type="button">调用模型</button>
-      <pre id="agent-provider-output"></pre>
-      <pre id="agent-provider-status">大模型配置加载中…</pre>
-    </section>
-    <hr />
+    <!-- feature/pob4agents-integration: pob4agents 安全集成 + PoE 登录（**不含重复 model provider；大模型 API 统一见上方 feature/llm-config**）-->
     <section id="login">
       <h2>登录</h2>
       <form id="login-form">

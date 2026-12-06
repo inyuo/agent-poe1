@@ -12,17 +12,11 @@ contextBridge.exposeInMainWorld('agentPoe1', {
   llmSetConfig: (patch) => ipcRenderer.invoke('llm:set-config', sanitizeLlm(patch)),
   llmClearApiKey: () => ipcRenderer.invoke('llm:clear-api-key'),
   llmTest: () => ipcRenderer.invoke('llm:test'),
-  // ---- feature/pob4agents-integration：pob4agents 安全集成 + PoE 登录 + model provider ----
+  // ---- feature/pob4agents-integration：pob4agents 安全集成 + PoE 登录（**不含重复 model provider；大模型 API 统一走上方 feature/llm-config**）----
   resolveCli: () => ipcRenderer.invoke('pob:resolveCli'),
   connection: () => ipcRenderer.invoke('pob:connection'),
   capabilities: () => ipcRenderer.invoke('pob:capabilities'),
   execute: (req) => ipcRenderer.invoke('pob:execute', sanitizeExecute(req)), // main 端 PobExecutePolicy 收口；非任意 spawn
-  agentProvider: {
-    configure: (input) => ipcRenderer.invoke('agent-provider:configure', sanitizeAgentProvider(input)),
-    status: () => ipcRenderer.invoke('agent-provider:status'),
-    clear: () => ipcRenderer.invoke('agent-provider:clear'),
-    call: (input) => ipcRenderer.invoke('agent-provider:call', sanitizeAgentProviderCall(input)), // 用户主动；main 端；key 不回传 renderer/不进 pob
-  },
   poe: {
     login: (input) => ipcRenderer.invoke('poe:login', sanitizePoeLogin(input)),
     logout: () => ipcRenderer.invoke('poe:logout'),
@@ -53,33 +47,7 @@ function sanitize(opts) {
   return out;
 }
 
-function sanitizeAgentProvider(input) {
-  if (!input || typeof input !== 'object') return {};
-  const out = {};
-  if (input.providerKind === 'openai-compatible' || input.providerKind === 'anthropic' || input.providerKind === 'custom') out.providerKind = input.providerKind;
-  if (typeof input.baseUrl === 'string') out.baseUrl = input.baseUrl;
-  if (typeof input.model === 'string') out.model = input.model;
-  if (typeof input.stream === 'boolean') out.stream = input.stream;
-  if (typeof input.apiKey === 'string') out.apiKey = input.apiKey;
-  return out;
-}
-
-function sanitizeAgentProviderCall(input) {
-  if (!input || typeof input !== 'object') return { messages: [] };
-  const out = { messages: [] };
-  if (Array.isArray(input.messages)) {
-    out.messages = input.messages.filter((m) => m && typeof m === 'object' && typeof m.content === 'string').map((m) => ({
-      role: m.role === 'system' || m.role === 'assistant' || m.role === 'user' ? m.role : 'user',
-      content: m.content,
-    }));
-  }
-  if (typeof input.system === 'string') out.system = input.system;
-  if (typeof input.maxTokens === 'number' && Number.isFinite(input.maxTokens)) out.maxTokens = input.maxTokens;
-  if (typeof input.temperature === 'number' && Number.isFinite(input.temperature)) out.temperature = input.temperature;
-  if (typeof input.timeoutMs === 'number' && Number.isFinite(input.timeoutMs)) out.timeoutMs = input.timeoutMs;
-  if (typeof input.stream === 'boolean') out.stream = input.stream;
-  return out;
-}
+// feature/llm-config 统一大模型 API 配置；不再暴露重复 `agentProvider`。
 
 function sanitizePoeLogin(input) {
   if (!input || typeof input !== 'object') return { realm: 'global', authKind: 'public' };
