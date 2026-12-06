@@ -50,3 +50,10 @@ Renderer 意图 → preload → `ipcMain.handle('pob:status'|'pob:version'|'pob:
 ## 许可
 
 GPL-3.0-or-later；保留 pob4agents/PathOfBuilding/上游署名；`THIRD_PARTY_NOTICES.md`；提供源码；不打包未授权数据；不闭源；PoE1 轨；（PoE2 `pob2` GPL-3.0-only 可选轨会收紧整体许可）。《Path of Exile》内容归 Grinding Gear Games；非官方；不注入。
+
+
+## 菜单拆分 + ai对话 + 国服内嵌登录
+
+- **一个菜单按功能拆分**：renderer `#menu` + 登录 / 用户中心（**含统一 `feature/llm-config` API 配置**）/ ai对话 / pob分析；Electron `菜单` 子菜单；`focusSection`→`__showSection`.
+- **ai对话** `llm:call`：统一 API；用户主动；key 不回传；脱敏；**不是 pob；pob 不调用大模型**。
+- **国服内嵌浏览器登录** `poe:openCnLogin` + `src/main/poeLoginWindow.ts`：sandbox `BrowserWindow` + `partition:'poe-cn-login'`（避开 defaultSession CSP）；默认 `https://poe.game.qq.com/login` 可配置；`session.cookies` + `src/core/poeCookie.ts extractPoeCnCookie` best-effort；`PoeAuthStore realm=cn authKind=cookie` + `safeStorage`；**不绕 Cloudflare；不爬榜；不回传 cookie 给 renderer/日志/`pob`；不声称成功**；手动 cookie 兜底；**本环境无法核实易刷 + 真实国服登录/cookie 名**。

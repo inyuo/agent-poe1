@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('agentPoe1', {
   llmSetConfig: (patch) => ipcRenderer.invoke('llm:set-config', sanitizeLlm(patch)),
   llmClearApiKey: () => ipcRenderer.invoke('llm:clear-api-key'),
   llmTest: () => ipcRenderer.invoke('llm:test'),
+  llmCall: (input) => ipcRenderer.invoke('llm:call', sanitizeLlmCall(input)), // AI 对话；统一 API；不返回 key
   // ---- feature/pob4agents-integration：pob4agents 安全集成 + PoE 登录（**不含重复 model provider；大模型 API 统一走上方 feature/llm-config**）----
   resolveCli: () => ipcRenderer.invoke('pob:resolveCli'),
   connection: () => ipcRenderer.invoke('pob:connection'),
@@ -23,8 +24,22 @@ contextBridge.exposeInMainWorld('agentPoe1', {
     status: () => ipcRenderer.invoke('poe:status'),
     listCharacters: () => ipcRenderer.invoke('poe:listCharacters'),
     getRawCharacter: (input) => ipcRenderer.invoke('poe:getRawCharacter', sanitizePoeRawCharacter(input)),
+    openCnLogin: (input) => ipcRenderer.invoke('poe:openCnLogin', sanitizePoeOpenCnLogin(input)), // 内嵌国服登录；不回传 cookie
   },
 });
+
+function sanitizeLlmCall(input) {
+  if (!input || typeof input !== 'object') return { messages: [] };
+  const out = { messages: [] };
+  if (Array.isArray(input.messages)) {
+    out.messages = input.messages
+      .filter((m) => m && typeof m === 'object' && typeof m.content === 'string')
+      .map((m) => ({ role: m.role === 'system' || m.role === 'assistant' ? m.role : 'user', content: m.content }));
+  }
+  if (typeof input.maxTokens === 'number' && Number.isFinite(input.maxTokens)) out.maxTokens = input.maxTokens;
+  if (typeof input.temperature === 'number' && Number.isFinite(input.temperature)) out.temperature = input.temperature;
+  return out;
+}
 
 function sanitizeLlm(patch) {
   if (!patch || typeof patch !== 'object') return {};
@@ -59,6 +74,18 @@ function sanitizePoeLogin(input) {
   if (typeof input.characterName === 'string') out.characterName = input.characterName;
   if (typeof input.league === 'string') out.league = input.league;
   if (typeof input.sessionSecret === 'string') out.sessionSecret = input.sessionSecret;
+  return out;
+}
+
+function sanitizePoeOpenCnLogin(input) {
+  if (!input || typeof input !== 'object') return {};
+  const out = {};
+  if (typeof input.loginUrl === 'string' && input.loginUrl.length <= 2048) out.loginUrl = input.loginUrl;
+  if (typeof input.accountName === 'string') out.accountName = input.accountName;
+  if (typeof input.characterName === 'string') out.characterName = input.characterName;
+  if (typeof input.league === 'string') out.league = input.league;
+  if (Array.isArray(input.cookieDomains)) out.cookieDomains = input.cookieDomains.filter((x) => typeof x === 'string');
+  if (Array.isArray(input.sessionNames)) out.sessionNames = input.sessionNames.filter((x) => typeof x === 'string');
   return out;
 }
 

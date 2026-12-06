@@ -86,3 +86,12 @@ spec/plan 见 `docs/superpowers/`。TDD。
 
 - [ ] 不提交 secret/证书/cookie/未授权数据/引擎二进制/node_modules/dist；secret 脱敏；env 白名单；无 shell；不注入客户端；只读；不绕 Cloudflare；不调 api.github.com；不爬榜；不 `printenv`；不静默 self-update。
 - [ ] GPL-3.0-or-later；署名；源码；不闭源；不打包 PobTools/未授权数据；（PoE2 GPL-3.0-only 收紧）。
+
+
+## 附加：菜单拆分 + 国服内嵌登录 + ai对话（feature/llm-config）
+
+- [x] **一个菜单按功能拆分**：renderer `#menu` + `#login`/`#user-center`/`#ai-chat`/`#pob-analysis`；Electron `菜单` 子菜单；`focusSection`→`__showSection`.
+- [x] **API 配置统一一个菜单/一个入口**：`feature/llm-config`「大模型 API 配置」放在**用户中心**；不再第二个 model provider；`配置大模型 API`→`llm-config`.
+- [x] **ai对话**：`llm:call`（统一 API；用户主动；不自动发数据；key 不回传；错误脱敏；未启用诚实）。
+- [x] **国服内嵌浏览器登录**：`poe:openCnLogin` + `src/main/poeLoginWindow.ts`（`BrowserWindow` `contextIsolation/sandbox/nodeIntegration:false` + **独立 partition `poe-cn-login` 避开 CSP 注入**；默认 `https://poe.game.qq.com/login` **可配置**；**不绕 Cloudflare**；`session.cookies` + `extractPoeCnCookie` best-effort；**POE CN cookie 名可配置**；登录态 `safeStorage` `PoeAuthStore realm=cn authKind=cookie`；**不回传 cookie 给 renderer/日志/命令行/`pob`**；**保留手动粘贴 session cookie 兜底**）。core `src/core/poeCookie.ts` TDD。
+- [ ] **未真机验证**：**本环境无法核实“易刷”具体实现**；真实国服 PoE 登录页/登录流程/真实登录态 cookie 名/真实 CN `PoeApiClient` 端点；真机 Electron GUI + `safeStorage`；真实 provider `llm:call`。**不声称现在登录可用/真实登录成功。**

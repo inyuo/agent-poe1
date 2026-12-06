@@ -50,3 +50,6 @@
 ## Rulings（决策台账摘要；完整见 executing-plans ledger）
 
 见 `docs/HANDOFF.md` 与 `.superpowers/sdd/2026-11-30-agent-poe1-shell/progress.md`。
+
+
+**最近节点（feature/llm-config 收敛 + 菜单/国服登录/ai对话）**：单菜单 登录/用户中心(含统一API)/ai对话/pob分析；统一大模型API + `llm:call`；国服内嵌 `poe:openCnLogin` + `extractPoeCnCookie` + `PoeAuthStore` safeStorage + 手动兜底；**易刷/真实国服登录/真机未验证**；`npm test` **189/189**；typecheck/build/dist:win 通过。

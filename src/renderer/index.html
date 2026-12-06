@@ -9,73 +9,153 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>POE1 Agent</title>
     <style>
-      body { font-family: system-ui, "Segoe UI", sans-serif; margin: 2rem; color: #1a1a1a; }
+      :root { color-scheme: light; }
+      body { font-family: system-ui, "Segoe UI", sans-serif; margin: 0; color: #1a1a1a; }
       code { background: #f0f0f0; padding: 0 4px; }
       .ok { color: #0a7a2f; }
       .bad { color: #b00020; }
-      fieldset { border: 1px solid #ccc; border-radius: 6px; margin-top: 1.5rem; max-width: 640px; }
+      header { padding: 1rem 1.5rem; border-bottom: 1px solid #e3e3e3; }
+      header h1 { margin: 0; font-size: 1.25rem; }
+      header p { margin: 0.25rem 0 0; color: #555; font-size: 0.9rem; }
+      .tabs { display: flex; gap: 0.25rem; padding: 0.5rem 1rem; border-bottom: 1px solid #e3e3e3; background: #fafafa; position: sticky; top: 0; }
+      .tabs button { padding: 0.45rem 0.9rem; border: 1px solid #d4d4d4; background: #fff; border-radius: 6px; cursor: pointer; }
+      .tabs button.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+      main { padding: 1.25rem 1.5rem; max-width: 980px; }
+      section { display: none; }
+      section.active { display: block; }
+      fieldset { border: 1px solid #ccc; border-radius: 8px; margin: 1rem 0; padding: 1rem; }
       label { display: block; margin: 0.6rem 0 0.2rem; font-weight: 600; }
-      input[type="text"], input[type="url"], input[type="password"] { width: 100%; box-sizing: border-box; padding: 6px; }
+      input[type="text"], input[type="url"], input[type="password"], textarea, select { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid #ccc; border-radius: 6px; }
       .row { display: flex; gap: 0.5rem; margin-top: 0.8rem; flex-wrap: wrap; }
-      .hint { color: #555; font-size: 0.9rem; font-weight: 400; }
-      pre { background: #f7f7f7; padding: 0.8rem; border-radius: 6px; max-width: 640px; overflow: auto; }
+      .hint { color: #555; font-size: 0.88rem; font-weight: 400; }
+      pre { background: #f7f7f7; padding: 0.8rem; border-radius: 6px; overflow: auto; max-height: 360px; }
+      .card { border: 1px solid #e3e3e3; border-radius: 8px; padding: 1rem; margin: 0.75rem 0; }
+      h2 { margin-top: 0.25rem; }
+      hr { border: none; border-top: 1px solid #eee; margin: 1rem 0; }
     </style>
   </head>
   <body>
-    <h1>POE1 Agent</h1>
-    <p>Windows 桌面壳 · 驱动无头 PathOfBuilding <code>pob</code>。子项目 1。</p>
-    <button id="refresh" type="button">刷新 pob status</button>
-    <hr />
-    <pre id="out">加载中…</pre>
-    <hr />
-    <fieldset id="llm-config">
-      <legend>大模型 API 配置（feature/llm-config · 通用 OpenAI 兼容 · 可选，默认关闭）</legend>
-      <p class="hint">
-        本应用的 <strong>pob/PoE 功能不调用大模型</strong>；此处配置<strong>通用大模型 API</strong>（任何 OpenAI 兼容端点：
-        <code>POST {base}/chat/completions</code> + <code>Authorization: Bearer &lt;key&gt;</code>，如
-        OpenAI / DeepSeek / Moonshot / Qwen / 智谱 / OpenRouter / SiliconFlow / Ollama / LM Studio / vLLM…）。
-        API Key <strong>仅本机加密存储（Electron safeStorage）</strong>，不进日志/命令行/渲染进程，<strong>不回显</strong>；
-        安全存储不可用时仅本会话内存、不落明文。点“测试连接”仅发送最小 <code>ping</code>，不发送任何项目数据。
-        <strong>大模型 API 配置统一于此，不再有第二个 model provider 面板。</strong>
-      </p>
+    <header>
+      <h1>POE1 Agent</h1>
+      <p>Windows 桌面壳 · 驱动无头 PathOfBuilding <code>pob</code> · <strong>登录 / 用户中心 / ai对话 / pob分析</strong>。</p>
+    </header>
 
-      <label for="llm-enabled"><input type="checkbox" id="llm-enabled" /> 启用大模型 API</label>
+    <!-- 一个菜单，按功能拆分 -->
+    <nav class="tabs" id="menu" aria-label="功能菜单">
+      <button type="button" data-section="login">登录</button>
+      <button type="button" data-section="user-center" class="active">用户中心</button>
+      <button type="button" data-section="ai-chat">ai对话</button>
+      <button type="button" data-section="pob-analysis">pob分析</button>
+    </nav>
 
-      <label for="llm-base-url">Base URL <span class="hint">（http/https，不含账号密码；如 https://api.openai.com/v1 或 http://127.0.0.1:11434/v1）</span></label>
-      <input type="url" id="llm-base-url" placeholder="https://api.openai.com/v1" />
+    <main>
+      <!-- ============ 登录 ============ -->
+      <section id="login">
+        <h2>登录</h2>
+        <p class="hint">
+          国服（<code>realm=cn</code>）支持<strong>内嵌浏览器登录</strong>：打开国服登录页，登录成功后 best-effort 获取 PoE CN cookie，
+          <strong>仅本机 <code>safeStorage</code> 加密保存、不回显、不进日志/命令行/<code>pob</code></strong>。**本环境无法核实“易刷”具体实现 +
+          真实国服登录页 + 真实登录态 cookie 名 + 真机登录成功；不绕 Cloudflare；不爬榜；不伪装成功**。保留**手动粘贴 session cookie** 兜底。
+        </p>
 
-      <label for="llm-model">Model <span class="hint">（如 gpt-4o-mini / deepseek-chat / llama3）</span></label>
-      <input type="text" id="llm-model" placeholder="gpt-4o-mini" />
+        <div class="card">
+          <h3>国服内嵌浏览器登录</h3>
+          <label for="poe-login-url">登录页 URL <span class="hint">（默认 https://poe.game.qq.com/login；可能变化/不可验证；可改）</span></label>
+          <input id="poe-login-url" type="url" value="https://poe.game.qq.com/login" />
+          <div class="row">
+            <button id="poe-open-cn-login" type="button">国服内嵌浏览器登录（获取 cookie）</button>
+          </div>
+        </div>
 
-      <label for="llm-api-key">API Key <span class="hint">（留空=不改动已保存的 key；本地无鉴权模型可留空；不回显已保存 key）</span></label>
-      <input type="password" id="llm-api-key" autocomplete="off" placeholder="sk-…" />
+        <hr />
+        <h3>手动登录 / 兜底</h3>
+        <form id="login-form">
+          <label>服务器 <select id="poe-realm"><option value="global">国际服</option><option value="tw">台服</option><option value="cn" selected>国服</option></select></label>
+          <label>登录方式 <select id="poe-auth-kind"><option value="public">公开 profile</option><option value="cookie" selected>session cookie</option></select></label>
+          <label>账号 <input id="poe-account" type="text" autocomplete="off" /></label>
+          <label>角色 <input id="poe-character" type="text" autocomplete="off" /></label>
+          <label>League <input id="poe-league" type="text" autocomplete="off" /></label>
+          <label>session secret / cookie <span class="hint">（国服 `POE_CN_COOKIE`/`POE_CN_SESSID` 等；本机 safeStorage 加密；不回显）</span><input id="poe-session-secret" type="password" autocomplete="off" /></label>
+          <div class="row">
+            <button type="submit">登录</button>
+            <button id="poe-logout" type="button">退出登录</button>
+          </div>
+        </form>
+        <div class="row">
+          <button id="poe-list-characters" type="button">读取角色列表</button>
+          <button id="poe-get-raw-character" type="button">读取装备/天赋</button>
+        </div>
+        <pre id="poe-status">登录状态加载中…</pre>
+        <pre id="poe-out"></pre>
+      </section>
 
-      <div class="row">
-        <button id="llm-save" type="button">保存</button>
-        <button id="llm-clear-key" type="button">清除已保存 API Key</button>
-        <button id="llm-test" type="button">测试连接</button>
-      </div>
-      <p id="llm-status" class="hint">加载中…</p>
-    </fieldset>
-    <hr />
-    <!-- feature/pob4agents-integration: pob4agents 安全集成 + PoE 登录（**不含重复 model provider；大模型 API 统一见上方 feature/llm-config**）-->
-    <section id="login">
-      <h2>登录</h2>
-      <form id="login-form">
-        <label>服务器 <select id="poe-realm"><option value="global">国际服</option><option value="tw">台服</option><option value="cn">国服</option></select></label>
-        <label>登录方式 <select id="poe-auth-kind"><option value="public">公开 profile</option><option value="cookie">session cookie</option></select></label>
-        <label>账号 <input id="poe-account" type="text" autocomplete="off" /></label>
-        <label>角色 <input id="poe-character" type="text" autocomplete="off" /></label>
-        <label>League <input id="poe-league" type="text" autocomplete="off" /></label>
-        <label>session secret <input id="poe-session-secret" type="password" autocomplete="off" /></label>
-        <button type="submit">登录</button>
-        <button id="poe-logout" type="button">退出登录</button>
-      </form>
-      <button id="poe-list-characters" type="button">读取角色列表</button>
-      <button id="poe-get-raw-character" type="button">读取装备/天赋</button>
-      <pre id="poe-status">登录状态加载中…</pre>
-      <pre id="poe-out"></pre>
-    </section>
+      <!-- ============ 用户中心（包含 api 配置） ============ -->
+      <section id="user-center" class="active">
+        <h2>用户中心</h2>
+        <p class="hint">账号状态见「登录」；<strong>大模型 API 配置统一放在这里</strong>。</p>
+        <div class="card" id="profile">
+          <strong>账号</strong>
+          <pre id="user-center-poe-status" class="hint">见「登录」页登录状态。</pre>
+        </div>
+
+        <fieldset id="llm-config">
+          <legend>大模型 API 配置（feature/llm-config · 通用 OpenAI 兼容 · 可选，默认关闭）</legend>
+          <p class="hint">
+            **pob/PoE 功能不调用大模型、不自动发数据**；**大模型 API 配置统一于此，不再有第二个 model provider 面板**。
+            任何 OpenAI 兼容端点：<code>POST {base}/chat/completions</code> + <code>Authorization: Bearer &lt;key&gt;</code>，如
+            OpenAI / DeepSeek / Moonshot / Qwen / 智谱 / OpenRouter / SiliconFlow / Ollama / LM Studio / vLLM…。
+            API Key <strong>仅本机加密存储（Electron safeStorage）</strong>，不进日志/命令行/渲染进程，<strong>不回显</strong>；安全存储不可用时仅本会话内存、不落明文。
+            点“测试连接”仅发送最小 <code>ping</code>，不发送任何项目数据。
+          </p>
+
+          <label for="llm-enabled"><input type="checkbox" id="llm-enabled" /> 启用大模型 API</label>
+
+          <label for="llm-base-url">Base URL <span class="hint">（http/https，不含账号密码；如 https://api.openai.com/v1 或 http://127.0.0.1:11434/v1）</span></label>
+          <input type="url" id="llm-base-url" placeholder="https://api.openai.com/v1" />
+
+          <label for="llm-model">Model <span class="hint">（如 gpt-4o-mini / deepseek-chat / llama3）</span></label>
+          <input type="text" id="llm-model" placeholder="gpt-4o-mini" />
+
+          <label for="llm-api-key">API Key <span class="hint">（留空=不改动已保存的 key；本地无鉴权模型可留空；不回显已保存 key）</span></label>
+          <input type="password" id="llm-api-key" autocomplete="off" placeholder="sk-…" />
+
+          <div class="row">
+            <button id="llm-save" type="button">保存</button>
+            <button id="llm-clear-key" type="button">清除已保存 API Key</button>
+            <button id="llm-test" type="button">测试连接</button>
+          </div>
+          <p id="llm-status" class="hint">加载中…</p>
+        </fieldset>
+      </section>
+
+      <!-- ============ ai对话 ============ -->
+      <section id="ai-chat">
+        <h2>ai对话</h2>
+        <p class="hint">
+          使用**用户中心 → 大模型 API 配置**的<strong>统一 API</strong>（通用 OpenAI 兼容）。**仅你点“发送”才发请求；不自动发送项目数据；key 不进渲染进程/日志/命令行**。
+          未启用/未配置会返回诚实错误；**不是 pob 功能**。
+        </p>
+        <label for="ai-prompt">你</label>
+        <textarea id="ai-prompt" rows="4" placeholder="问点什么…"></textarea>
+        <div class="row"><button id="ai-send" type="button">发送</button><button id="ai-clear" type="button">清空</button></div>
+        <h3>回复</h3>
+        <pre id="ai-output"></pre>
+        <p id="ai-status" class="hint"></p>
+      </section>
+
+      <!-- ============ pob分析 ============ -->
+      <section id="pob-analysis">
+        <h2>pob分析</h2>
+        <p class="hint">
+          驱动无头 PathOfBuilding <code>pob</code>（pob4agents PoE1）。**pob/PoE 不调用大模型**；`pob:*` 受 `PobExecutePolicy` 收口（只读、无 `--apply`、no trade write、no self-update、no shell、no secret 传 `pob`）。
+          本机无 `pob`/未 `pob bootstrap` 会诚实 `not-found`/`not-bootstrapped`。**真实 pob 引擎未在此验证。**
+        </p>
+        <button id="refresh" type="button">刷新 pob status</button>
+        <hr />
+        <pre id="out">加载中…</pre>
+      </section>
+    </main>
+
     <script src="./renderer.js"></script>
   </body>
 </html>

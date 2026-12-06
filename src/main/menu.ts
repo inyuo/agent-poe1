@@ -13,10 +13,20 @@ export function installApplicationMenu(getWindow: () => BrowserWindow | null): v
       label: '文件',
       submenu: [
         { label: '偏好设置…', accelerator: 'CmdOrCtrl+,', click: () => void showPrefs(getWindow()) },
-        { label: '配置大模型 API', click: () => focusSection(getWindow(), 'llm-config') },
-        { label: '登录', click: () => focusSection(getWindow(), 'login') },
+        { label: '配置大模型 API', click: () => focusSection(getWindow(), 'llm-config', 'user-center') },
         { type: 'separator' },
         isMac ? { role: 'close' } : { role: 'quit' },
+      ],
+    },
+    {
+      label: '菜单',
+      submenu: [
+        { label: '登录', click: () => focusSection(getWindow(), 'login') },
+        { label: '用户中心', click: () => focusSection(getWindow(), 'user-center') },
+        { label: 'ai对话', click: () => focusSection(getWindow(), 'ai-chat') },
+        { label: 'pob分析', click: () => focusSection(getWindow(), 'pob-analysis') },
+        { type: 'separator' },
+        { label: '配置大模型 API', click: () => focusSection(getWindow(), 'llm-config', 'user-center') },
       ],
     },
     {
@@ -42,10 +52,11 @@ export function installApplicationMenu(getWindow: () => BrowserWindow | null): v
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-function focusSection(win: BrowserWindow | null, id: string): void {
+function focusSection(win: BrowserWindow | null, id: string, section?: string): void {
   if (!win) return;
   win.focus();
-  void win.webContents.executeJavaScript(`document.getElementById(${JSON.stringify(id)})?.scrollIntoView()`);
+  const sec = JSON.stringify(section ?? id);
+  void win.webContents.executeJavaScript(`(window).__showSection && (window).__showSection(${sec}); document.getElementById(${JSON.stringify(id)})?.scrollIntoView()`);
 }
 
 async function showPrefs(win: BrowserWindow | null): Promise<void> {

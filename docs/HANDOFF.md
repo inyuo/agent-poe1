@@ -5,7 +5,7 @@
 ## 你在哪
 
 - 项目根：`agent-poe1/`（GPL-3.0-or-later；Electron+TS；Windows 目标）。
-- **当前子项目**：1（应用壳 + pob sidecar）+ 附加 `feature/llm-config`（通用大模型 API 配置）+ **`feature/pob4agents-integration`（pob4agents safe integration + PoE 登录）已合并**。**当前节点**：Task 1–13 done；pob `PobCliResolver/PobConnection/PobCapabilityCatalog/PobExecutePolicy/PobIntegration` safe `pob:*`; PoE `PoeSession/PoeApiClient/PoeAuthStore/poe:*`；**大模型 API 统一 `feature/llm-config` `llm-*`；不再有第二个 model provider（`agent-provider`）面板/IPC**；**`feature/llm-config` 通用 OpenAI 兼容 LLM + `llm:*` + key trim/401**。**`npm test` 合并后实测 184/184**。**最终整分支 review：With fixes**；**真机 `npm run start` GUI / 真实 `safeStorage` / 真实 `pob` / 真实 provider / 真实 PoE 登录 / 真实模型 smoke / `pob4agents ALL` / 签名 未验证**（本会话 typecheck+build+dist:win+push 已通过，合并后复核）。**不声称 `pob4agents ALL`；不声称 `pob` ready；不声称真实模型/PoE smoke。**已知问题见 `docs/KNOWN_ISSUES.md`。**
+- **当前子项目**：1（应用壳 + pob sidecar）+ 附加 `feature/llm-config`（通用大模型 API 配置）+ **`feature/pob4agents-integration`（pob4agents safe integration + PoE 登录）已合并**。**当前节点**：Task 1–13 done；pob `PobCliResolver/PobConnection/PobCapabilityCatalog/PobExecutePolicy/PobIntegration` safe `pob:*`; PoE `PoeSession/PoeApiClient/PoeAuthStore/poe:*`；**大模型 API 统一 `feature/llm-config` `llm-*`；不再有第二个 model provider（`agent-provider`）面板/IPC**；**`feature/llm-config` 通用 OpenAI 兼容 LLM + `llm:*` + key trim/401**。**`npm test` 合并后实测 189/189**。**最终整分支 review：With fixes**；**真机 `npm run start` GUI / 真实 `safeStorage` / 真实 `pob` / 真实 provider / 真实 PoE 登录 / 真实模型 smoke / `pob4agents ALL` / 签名 未验证**（本会话 typecheck+build+dist:win+push 已通过，合并后复核）。**不声称 `pob4agents ALL`；不声称 `pob` ready；不声称真实模型/PoE smoke。**已知问题见 `docs/KNOWN_ISSUES.md`。**
 - spec：`docs/superpowers/specs/2026-11-30-agent-poe1-shell-design.md`。
 - plan：`docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`（checkbox；**权威执行**）。
 - 参考项目本体：`../pob4agents-main/`（pob4agents，**不要改它**）。
@@ -78,3 +78,6 @@ Electron 三进程 + `pob.exe` sidecar；core 纯函数 + `ProcessRunner` 注入
 ## 文档索引
 
 `docs/README.md`。AGENTS/CLAUDE/README/THIRD_PARTY + docs/{TODO,PROGRESS,HANDOFF,ARCHITECTURE,DEVELOPMENT,STRUCTURE,README} + docs/superpowers/{specs,plans}。
+
+
+**2026-12-06 菜单拆分 + 国服内嵌登录 + ai对话**：单菜单 登录/用户中心(含统一API)/ai对话/pob分析；`#llm-config` in `#user-center`；`llm:call`; `poe:openCnLogin` + `src/main/poeLoginWindow.ts` + `src/core/poeCookie.ts` + `PoeAuthStore` safeStorage + 手动兜底；独立 `partition` 避 CSP；**不绕 Cloudflare；不伪装成功；不回传 cookie**；**易刷/真实国服登录/真机未验证**；`npm test` **189/189**。

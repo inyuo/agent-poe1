@@ -28,8 +28,9 @@ agent-poe1/
 │   │   ├── ProcessRunner.ts     # 接口
 │   │   ├── PobSidecar.ts
 │   │   ├── llmConfig.ts         # 通用大模型 API 配置纯逻辑（OpenAI 兼容；key 不回显/不进 pob）
-│   │   └── llmConfigStore.ts    # LLM 配置本地存储（注入 SecretBox=safeStorage + fs；key 加密落盘/仅内存）
-│   ├── main/                    # index.ts / ipc.ts / safeStorage.ts / nodeProcessRunner.ts / stopPobDaemon.ts
+│   │   ├── llmConfigStore.ts    # LLM 配置本地存储（注入 SecretBox=safeStorage + fs；key 加密落盘/仅内存）
+│   │   └── poeCookie.ts         # 国服 PoE 登录 cookie 提取（纯逻辑；secret main-only）
+│   ├── main/                    # index.ts / ipc.ts / safeStorage.ts / nodeProcessRunner.ts / stopPobDaemon.ts / poeLoginWindow.ts
 │   │                            # + llmConfigStore.ts / llmClient.ts / llmIpc.ts（通用大模型 API 配置；key safeStorage 加密，不进 renderer/日志/命令行）
 │   ├── preload/index.cjs           # sandboxed CJS contextBridge 最小 API（不暴露 Node/secret/spawn/任意 IPC）
 │   └── renderer/                # index.html + renderer.js（纯前端，不编译 TS）

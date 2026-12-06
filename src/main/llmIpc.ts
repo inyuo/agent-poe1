@@ -3,7 +3,8 @@ import { ipcMain } from 'electron';
 
 import { sanitizeLlmConfigPatch, type LlmTestResult, type PublicLlmConfig } from '../core/llmConfig.ts';
 import type { LlmConfigStore } from '../core/llmConfigStore.ts';
-import { testLlmConnection } from './llmClient.ts';
+import { callLlm, testLlmConnection, type LlmCallResult } from './llmClient.ts';
+import type { ChatMessage } from '../core/llmConfig.ts';
 
 /** `llm:get-config` / `llm:set-config` / `llm:clear-api-key` / `llm:test`。 */
 export function registerLlmIpc(getStore: () => LlmConfigStore | null): void {
@@ -39,6 +40,25 @@ export function registerLlmIpc(getStore: () => LlmConfigStore | null): void {
     if (!store) return { ok: false, status: null, message: 'LLM 配置存储不可用' };
     return testLlmConnection(store);
   });
+
+  ipcMain.handle('llm:call', async (_e, input?: unknown): Promise<LlmCallResult> => {
+    const store = getStore();
+    if (!store) return { ok: false, status: null, message: 'LLM 配置存储不可用' };
+    const req = sanitizeLlmCall(input);
+    return callLlm(store, req);
+  });
+}
+
+function sanitizeLlmCall(input: unknown): { messages: ChatMessage[]; maxTokens?: number; temperature?: number } {
+  const o = (input && typeof input === 'object') ? (input as Record<string, unknown>) : {};
+  const messages: ChatMessage[] = Array.isArray(o.messages)
+    ? o.messages.filter((m): m is ChatMessage => !!m && typeof m === 'object' && typeof (m as { content?: unknown }).content === 'string')
+        .map((m) => ({ role: (m as { role?: unknown }).role === 'system' || (m as { role?: unknown }).role === 'assistant' ? (m as { role: 'system' | 'assistant' }).role : 'user', content: String((m as { content: string }).content).slice(0, 100_000) }))
+    : [];
+  const out: { messages: ChatMessage[]; maxTokens?: number; temperature?: number } = { messages };
+  if (typeof o.maxTokens === 'number' && Number.isFinite(o.maxTokens)) out.maxTokens = Math.max(1, Math.min(100_000, Math.floor(o.maxTokens)));
+  if (typeof o.temperature === 'number' && Number.isFinite(o.temperature)) out.temperature = o.temperature;
+  return out;
 }
 
 function emptyPublic(): PublicLlmConfig {

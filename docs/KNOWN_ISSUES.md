@@ -3,11 +3,11 @@
 > 本文把**探索过程中真实发现的问题**、**尚未解决的事项**、**已修复项**、**诚实边界**集中记录，便于无痕切换与后续排查。
 > 原则：**不夸大、不声称未运行的检查通过、不隐藏已知问题**（见 `AGENTS.md` 离线诚实 + policy）。状态：`[x]` 已处理 / `[ ]` 待办 / `[~]` 部分。
 
-最近更新：2026-12-06。当前分支 `feature/llm-config`；**已合并 `origin/main` + `origin/feature/pob4agents-integration` `b53858d`**；`npm test` **184/184**；`npm run typecheck`；`npm run build`；`npm run dist:win` 在本会话真实通过。
+最近更新：2026-12-06。当前分支 `feature/llm-config`；**已合并 `origin/main` + `origin/feature/pob4agents-integration` `b53858d`**；`npm test` **189/189**；`npm run typecheck`；`npm run build`；`npm run dist:win` 在本会话真实通过。
 
 **2026-12-02 同步（pull latest）**：经本机 Clash `127.0.0.1:7897` `git fetch`/`merge origin/main`；`origin/main` `15ded92→69b87b0`（应用菜单 `src/main/menu.ts` File/Edit/View/Window/Help + Preferences 占位；**CSP `frame-ancestors` 从 meta 移到 HTTP header**；诚实 no-AI 说明；docs 进度同步）。**合并冲突已解决**（AGENTS/PROGRESS 测试命令与网络边界、`menu.ts` **no-AI vs `feature/llm-config` LLM 配置**措辞已诚实对齐）。发现远端 **`origin/feature/pob4agents-integration`** `b53858d`（**pob4agents safe integration + PoE login + model provider/AgentProvider**，43 files +3234），**后续已合并（2026-12-06，见下方）**。**`git push`/`git pull` 本会话经代理成功，不声称无代理可达。**
 
-**2026-12-06 合并 `origin/feature/pob4agents-integration` `b53858d` → `feature/llm-config`**：`git merge`；**7 冲突**（`docs/HANDOFF`×3、`docs/PROGRESS`×2、`src/main/index.ts`、`src/main/menu.ts`、`src/preload/index.cjs`、`src/renderer/index.html`、`src/renderer/renderer.js`）已人工解决，**保留两套功能**。**`npm test` 合并后实测 184/184**；typecheck/build 通过。
+**2026-12-06 合并 `origin/feature/pob4agents-integration` `b53858d` → `feature/llm-config`**：`git merge`；**7 冲突**（`docs/HANDOFF`×3、`docs/PROGRESS`×2、`src/main/index.ts`、`src/main/menu.ts`、`src/preload/index.cjs`、`src/renderer/index.html`、`src/renderer/renderer.js`）已人工解决，**保留两套功能**。**`npm test` 合并后实测 189/189**；typecheck/build 通过。
 
 **2026-12-06 重新拉取**：经 Clash `127.0.0.1:7897` `git fetch origin` + `git pull --ff-only`；远端无新提交（`origin/main` 仍 `69b87b0`、`origin/feature/llm-config` `4b5116f`、`origin/feature/pob4agents-integration` `b53858d`），**Already up to date，工作区干净**；**本分支此前无 upstream tracking（`git pull` 报 no tracking information）→ `git branch --set-upstream-to=origin/feature/llm-config`**；本会话 shell 有时 **Windows PowerShell（`;`，无 `Select-Object`）有时 `/usr/bin/bash`**，勿假定一种；typecheck + **129/129** 通过。
 
@@ -49,7 +49,7 @@
 
 ## C. 产品/构建真实状态（已做 vs 未验证）
 
-**已真实通过（本会话）：** `npm install`；`npm test` **184/184（合并后）**；`npm run typecheck`（tsc 5.8.3）；`npm run build`；`npm run dist:win`（electron-builder 25.1.8，win32 x64，Electron 33.4.11，nsis+portable）；`node --check`；`git push origin feature/llm-config` 成功。产物 `dist-installer/`：`POE1 Agent-0.1.0-x64.exe`（NSIS per-user 未签名）+ `POE1 Agent-0.1.0-portable.exe` + `win-unpacked/POE1 Agent.exe`。
+**已真实通过（本会话）：** `npm install`；`npm test` **189/189（合并后）**；`npm run typecheck`（tsc 5.8.3）；`npm run build`；`npm run dist:win`（electron-builder 25.1.8，win32 x64，Electron 33.4.11，nsis+portable）；`node --check`；`git push origin feature/llm-config` 成功。产物 `dist-installer/`：`POE1 Agent-0.1.0-x64.exe`（NSIS per-user 未签名）+ `POE1 Agent-0.1.0-portable.exe` + `win-unpacked/POE1 Agent.exe`。
 
 **尚未验证（[ ]，不声称通过）：**
 - [ ] **真机 Windows 安装/运行 GUI**（`npm run start`、NSIS 安装、portable、单实例、CSP、preload、退出关 daemon）。
@@ -94,4 +94,13 @@
 ## F. 诚实性事件（已更正）
 
 - 曾出现一次**“描述已实现/已提交/测试数”但当时未真正执行工具**的回复；**已随后实际实现 + 真实跑通 + 提交 + 推送，并更正记录**。当前文档只保留**可复核**事实（命令 + 结果）。 
-- `docs/PROGRESS.md` 历史 `106/106`、`docs/HANDOFF.md` `94/94`、单分支 `126→129`/`174`、**合并后实测 184/184** **演进**；**当前以 `npm test` 实测 184/184 为准（不照抄单分支数）。**
+- `docs/PROGRESS.md` 历史 `106/106`、`docs/HANDOFF.md` `94/94`、单分支 `126→129`/`174`、**合并后实测 189/189** **演进**；**当前以 `npm test` 实测 189/189 为准（不照抄单分支数）。**
+
+
+## G. 菜单拆分 + 国服内嵌登录 + ai对话（feature/llm-config，2026-12-06）
+
+- **一个菜单按功能拆分**：登录 / 用户中心（含 api 配置）/ ai对话 / pob分析；**api 配置统一一个入口** `feature/llm-config`；无第二个 model provider。
+- **ai对话** `llm:call`：统一 API；用户主动；不自动发项目数据；key 不回传；脱敏。
+- **国服内嵌登录** `poe:openCnLogin`：`BrowserWindow` sandbox + `partition:'poe-cn-login'`（**避开 defaultSession CSP 注入**）；默认 CN 登录 URL 可配置；**best-effort cookie 捕获**；`extractPoeCnCookie`；`PoeAuthStore` safeStorage；手动兜底；**不绕 Cloudflare；不爬榜；不伪装成功**。
+- **诚实边界（重点）**：**本环境无法核实“易刷”具体实现**（`AGENTS` 已述）；**不声称现在登录可用**；“现在的登录功能无法使用”本环境无法复现/修复真实服务端；**真实国服登录页/登录态 cookie 名/真实 CN API/真机 GUI/`safeStorage`/真实 provider 均未验证**；cookie 名可配置 + 手动兜底；**需真机 + 网络 + 国服账号 smoke**。
+- `npm test` **189/189**。

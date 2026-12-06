@@ -28,6 +28,7 @@ let mainWindow: BrowserWindow | null = null;
 let sidecar: PobSidecar | null = null;
 let pobRuntimeDir = '';
 let llmStore: LlmConfigStore | null = null;
+let poeAuthStore: PoeAuthStore | null = null;
 
 // ---- 单实例 ----
 const gotLock = app.requestSingleInstanceLock();
@@ -102,13 +103,30 @@ async function onReady(): Promise<void> {
 
   // ---- 来自 feature/pob4agents-integration ----
   // PoE 登录/会话（pob4agents 登录态参考；safeStorage 本机加密；不进 renderer/日志/命令行/pob；只读；不绕 Cloudflare）
-  const poeAuthStore = new PoeAuthStore({
+  poeAuthStore = new PoeAuthStore({
     sessionPath: join(app.getPath('userData'), 'poe-session.json'),
     secretPath: join(app.getPath('userData'), 'poe-session.enc'),
     crypto: appSafeStorage,
   });
   const poeApiClient = new PoeApiClient((url, init) => fetch(url, init));
   registerPoeIpc({ store: poeAuthStore, apiClient: poeApiClient, ipc: ipcMain });
+
+  // 内嵌浏览器国服 PoE 登录 + best-effort cookie 捕获 → safeStorage；**不绕 Cloudflare；不回传 cookie 给 renderer；不声称易刷/真实登录已验证**
+  ipcMain.handle('poe:openCnLogin', async (_e, input?: unknown): Promise<unknown> => {
+    if (!poeAuthStore) return { ok: false, message: 'PoeAuthStore not ready', hasSecret: false };
+    const o = (input && typeof input === 'object') ? (input as Record<string, unknown>) : {};
+    const { openPoeCnLoginWindow } = await import('./poeLoginWindow.ts');
+    return openPoeCnLoginWindow({
+      store: poeAuthStore,
+      parent: mainWindow,
+      ...(typeof o.loginUrl === 'string' ? { loginUrl: o.loginUrl } : {}),
+      ...(typeof o.accountName === 'string' ? { accountName: o.accountName } : {}),
+      ...(typeof o.characterName === 'string' ? { characterName: o.characterName } : {}),
+      ...(typeof o.league === 'string' ? { league: o.league } : {}),
+      ...(Array.isArray(o.cookieDomains) ? { cookieDomains: o.cookieDomains.filter((x): x is string => typeof x === 'string') } : {}),
+      ...(Array.isArray(o.sessionNames) ? { sessionNames: o.sessionNames.filter((x): x is string => typeof x === 'string') } : {}),
+    });
+  });
 
   // **不再装配重复 model provider**；大模型 API 统一走 feature/llm-config `llmStore` + `llm:*`。
   // 已删除重复 model provider `AgentProvider*`/`agentProvider*` 源码+测试；`agent-provider:*` IPC 不再存在。
