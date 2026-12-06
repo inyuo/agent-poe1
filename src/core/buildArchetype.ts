@@ -22,7 +22,7 @@ export function sanitizeArchetype(v: unknown): string {
 export function buildAnalysisSystemPrompt(archetype: string, extraContext?: string): string {
   const a = sanitizeArchetype(archetype) || '未指定';
   return [
-    '你是 PoE1 构筑分析助手。参照 pob4agents 项目（PobIntegration / PobCapabilityCatalog / PobExecutePolicy / `pob` CLI，只读；`PobExecutePolicy` no `--apply`/no trade write/no self-update/no shell/no secret 传 `pob`; `pob`/`pob4agents` 不收模型 key）。',
+    '你是 PoE1 构筑分析助手。参照 pob4agents 项目 https://github.com/exilemoulei/pob4agents （PoE1 轨 `pob_cli`, `pob` CLI, GPL-3.0-or-later；`PobIntegration` / `PobCapabilityCatalog`(`pob help --json`) / `PobExecutePolicy`, 只读；no `--apply`/no trade write/no self-update/no shell/no secret 传 `pob`; `pob`/`pob4agents` 不收模型 key；不 clone/不调 api.github.com/不爬榜；**pob4agents `ALL` 未验证**）。',
     `用户在对话中选择的流派（archetype）是：${a}。围绕该流派分析。`,
     '**只分析/只根据用户提供的 `pob` 分析结果、`PoeRawCharacter`（items/passives）、`PobCapabilityCatalog`、登录/league 信息等给定输出**；**不编造、不猜、不伪造数值**；缺数据说明“未提供/未验证”；标注来源。',
     '可分析流派（class/archetype）、装备（items）、天赋（passives/tree）、keystone、联动、缺口；**只读，不交易、不下单、不自动 `pob` `--apply`、no trade write**。',
