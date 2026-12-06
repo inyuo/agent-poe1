@@ -192,7 +192,7 @@ ${ctx.slice(0, 12000)}` : '',
       catch (e) { if (el) el.textContent = JSON.stringify({ error: String(e) }, null, 2); }
     });
 
-    logout?.addEventListener('click', async () => { try { renderPoeStatus(await window.agentPoe1.poe.logout()); renderPoeOut({}); const card = document.getElementById('poe-login-card'); if (card) card.style.display = ''; } catch (e) { renderPoeStatus({ error: { message: String(e) } }); } });
+    logout?.addEventListener('click', async () => { try { renderPoeStatus(await window.agentPoe1?.poe?.logout?.()); renderPoeOut({}); const card = document.getElementById('poe-login-card'); if (card) card.style.display = ''; } catch (e) { renderPoeStatus({ error: { message: '退出失败：' + String(e) } }); } });
     list?.addEventListener('click', async () => {
       try { const r = await window.agentPoe1.poe.listCharacters(); renderPoeOut(r); populateCharacterPickers(r); }
       catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); }
