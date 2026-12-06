@@ -40,10 +40,14 @@ export function registerPoeIpc(opts: RegisterPoeIpcOptions): void {
   ipc.handle('poe:getRawCharacter', async (_e, input?: unknown): Promise<PoeApiResult<PoeRawCharacter>> => {
     const o = isRecord(input) ? input : {};
     const base = targetFromStore(store);
+    const characterName = typeof o.characterName === 'string' ? o.characterName : undefined;
+    const league = typeof o.league === 'string' ? o.league : undefined;
+    // 保存选中的角色/League 到本地（非敏感；不动 secret）；不用每次都选
+    store.updateSession?.({ ...(characterName ? { characterName } : {}), ...(league ? { league } : {}) });
     return apiClient.getCharacterRaw(store.getSessionSecret(), {
       ...base,
-      ...(typeof o.characterName === 'string' ? { characterName: o.characterName } : {}),
-      ...(typeof o.league === 'string' ? { league: o.league } : {}),
+      ...(characterName ? { characterName } : {}),
+      ...(league ? { league } : {}),
       ...(isPoeApiRealm(o.apiRealm) ? { apiRealm: o.apiRealm } : {}),
     });
   });

@@ -79,6 +79,15 @@ export class PoeAuthStore {
     };
   }
 
+  /** 更新非敏感 session 字段（`accountName/characterName/league`）；不动 secret；不写登录 secret。 */
+  updateSession(patch: { accountName?: string; characterName?: string; league?: string }): PoeAuthStatus {
+    const cur = this.readSession();
+    if (!cur) return this.status();
+    const merged = sanitizePoeSession({ ...cur, ...patch });
+    try { writeFileSync(this.sessionPath, JSON.stringify(merged)); } catch { /* ignore */ }
+    return this.status();
+  }
+
   getSessionSecret(): string | undefined {
     if (!existsSync(this.secretPath)) return undefined;
     try { return this.crypto.decryptString(readFileSync(this.secretPath)); } catch { return undefined; }

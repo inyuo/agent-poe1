@@ -131,6 +131,8 @@
     const list = document.getElementById('poe-list-characters');
     const raw = document.getElementById('poe-get-raw-character');
     const cnBtn = document.getElementById('poe-open-cn-login');
+    for (const id of ['poe-league-select','poe-api-realm']) { const el = document.getElementById(id); if (el) el.addEventListener('change', savePick); }
+    restorePick();
     const checkBtn = document.getElementById('poe-check-data');
     if (cnBtn) cnBtn.addEventListener('click', openCnLogin);
     if (checkBtn) checkBtn.addEventListener('click', async () => {
@@ -150,6 +152,7 @@
       const league = value('poe-league-select') || value('poe-league');
       const apiRealm = value('poe-api-realm') || 'pc';
       if (!characterName) { renderPoeOut({ ok: false, error: { message: '请先选择角色' } }); return; }
+      savePick();
       try { renderPoeOut(await window.agentPoe1.poe.getRawCharacter({ characterName, league, apiRealm })); }
       catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); }
     });
@@ -173,8 +176,31 @@
     if (leagueSel) { leagueSel.innerHTML = ''; const o0 = document.createElement('option'); o0.value=''; o0.textContent='（选择 League）'; leagueSel.appendChild(o0); for (const l of leagues) { const o=document.createElement('option'); o.value=String(l); o.textContent=String(l); leagueSel.appendChild(o);} }
     if (charSel) { charSel.innerHTML = ''; const o0 = document.createElement('option'); o0.value=''; o0.textContent='（选择角色）'; charSel.appendChild(o0); for (const c of chars) { if(!c||!c.name) continue; const o=document.createElement('option'); o.value=String(c.name); o.textContent=`${c.name} · ${c.class||''} · Lv${c.level||''} · ${c.league||''}`; o.dataset.league=String(c.league||''); o.dataset.realm=String(c.realm||'pc'); charSel.appendChild(o);} }
     // 选角色自动带出 league + 服务器(realm)
-    if (charSel) charSel.onchange = () => { const sel = charSel.options[charSel.selectedIndex]; if (sel && sel.dataset) { if (sel.dataset.league && leagueSel) leagueSel.value = sel.dataset.league; const ar = document.getElementById('poe-api-realm'); if (ar && sel.dataset.realm) ar.value = (sel.dataset.realm==='cn'?'cn':sel.dataset.realm||'pc'); } };
+    if (charSel) charSel.onchange = () => { const sel = charSel.options[charSel.selectedIndex]; if (sel && sel.dataset) { if (sel.dataset.league && leagueSel) leagueSel.value = sel.dataset.league; const ar = document.getElementById('poe-api-realm'); if (ar && sel.dataset.realm) ar.value = (sel.dataset.realm==='cn'?'cn':sel.dataset.realm||'pc'); } savePick(); };
     if (hint) hint.textContent = chars.length ? `${chars.length} 个角色；选服务器/League/角色后读取装备/天赋。` : '未取到角色（先 poe:listCharacters 成功）。';
+    restorePick(); // 恢复上次选中的 服务器/League/角色（不用每次都选）
+  }
+
+  // 保存选中的 服务器/League/角色（**无 secret**）
+  const PICK_KEY = 'agentPoe1.poePick';
+  function loadPick() { try { return JSON.parse(localStorage.getItem(PICK_KEY) || '{}'); } catch { return {}; } }
+  function savePick() {
+    try {
+      const pick = {
+        apiRealm: value('poe-api-realm') || 'pc',
+        league: value('poe-league-select') || value('poe-league'),
+        character: value('poe-character-select') || value('poe-character'),
+      };
+      localStorage.setItem(PICK_KEY, JSON.stringify(pick));
+    } catch { /* ignore */ }
+  }
+  function restorePick() {
+    const pick = loadPick();
+    const ar = document.getElementById('poe-api-realm'); if (ar && pick.apiRealm) ar.value = pick.apiRealm;
+    const ls = document.getElementById('poe-league-select'); if (ls && pick.league && [...ls.options].some((o)=>o.value===pick.league)) ls.value = pick.league;
+    const cs = document.getElementById('poe-character-select'); if (cs && pick.character && [...cs.options].some((o)=>o.value===pick.character)) cs.value = pick.character;
+    const pl = document.getElementById('poe-league'); if (pl && pick.league && !pl.value) pl.value = pick.league;
+    const pc = document.getElementById('poe-character'); if (pc && pick.character && !pc.value) pc.value = pick.character;
   }
 
   function value(id) { const el = document.getElementById(id); return el && 'value' in el ? String(el.value) : ''; }
