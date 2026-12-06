@@ -81,10 +81,17 @@
             <button id="poe-logout" type="button">退出登录</button>
           </div>
         </form>
-        <div class="row">
-          <button id="poe-list-characters" type="button">读取角色列表</button>
-          <button id="poe-get-raw-character" type="button">读取装备/天赋</button>
-        </div>
+        <div class="row"><button id="poe-list-characters" type="button">读取角色列表</button></div>
+        <fieldset id="poe-picker">
+          <legend>选择服务器 / League / 角色 → 读取装备/天赋</legend>
+          <label>服务器 <select id="poe-api-realm">
+            <option value="pc" selected>PC</option><option value="xbox">Xbox</option><option value="sony">PlayStation</option><option value="cn">国服 CN</option>
+          </select></label>
+          <label>League <select id="poe-league-select"><option value="">（先读取角色列表）</option></select></label>
+          <label>角色 <select id="poe-character-select"><option value="">（先读取角色列表）</option></select></label>
+          <p id="poe-picker-hint" class="hint"></p>
+          <div class="row"><button id="poe-get-raw-character" type="button">读取装备/天赋（get-items + get-passive-skills）</button></div>
+        </fieldset>
         <div class="row"><button id="poe-check-data" type="button">检查数据（只读，不显示 secret）</button></div>
         <pre id="poe-status">登录状态加载中…</pre>
         <pre id="poe-check" class="hint"></pre>

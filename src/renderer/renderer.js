@@ -154,10 +154,34 @@
     });
 
     logout?.addEventListener('click', async () => { try { renderPoeStatus(await window.agentPoe1.poe.logout()); renderPoeOut({}); } catch (e) { renderPoeStatus({ error: { message: String(e) } }); } });
-    list?.addEventListener('click', async () => { try { renderPoeOut(await window.agentPoe1.poe.listCharacters()); } catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); } });
-    raw?.addEventListener('click', async () => { try { renderPoeOut(await window.agentPoe1.poe.getRawCharacter({ characterName: value('poe-character'), league: value('poe-league') })); } catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); } });
+    list?.addEventListener('click', async () => {
+      try { const r = await window.agentPoe1.poe.listCharacters(); renderPoeOut(r); populateCharacterPickers(r); }
+      catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); }
+    });
+    raw?.addEventListener('click', async () => {
+      // 选择服务器 + league + 角色；然后读取装备/天赋
+      const characterName = value('poe-character-select') || value('poe-character');
+      const league = value('poe-league-select') || value('poe-league');
+      const apiRealm = value('poe-api-realm') || 'pc';
+      if (!characterName) { renderPoeOut({ ok: false, error: { message: '请先选择角色' } }); return; }
+      try { renderPoeOut(await window.agentPoe1.poe.getRawCharacter({ characterName, league, apiRealm })); }
+      catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); }
+    });
 
     try { renderPoeStatus(await window.agentPoe1.poe.status()); } catch (e) { renderPoeStatus({ error: { message: String(e) } }); }
+  }
+
+  function populateCharacterPickers(result) {
+    const hint = document.getElementById('poe-picker-hint');
+    const chars = (result && result.ok && Array.isArray(result.data)) ? result.data : [];
+    const leagueSel = document.getElementById('poe-league-select');
+    const charSel = document.getElementById('poe-character-select');
+    const leagues = [...new Set(chars.map((c) => c && c.league).filter(Boolean))].sort();
+    if (leagueSel) { leagueSel.innerHTML = ''; const o0 = document.createElement('option'); o0.value=''; o0.textContent='（选择 League）'; leagueSel.appendChild(o0); for (const l of leagues) { const o=document.createElement('option'); o.value=String(l); o.textContent=String(l); leagueSel.appendChild(o);} }
+    if (charSel) { charSel.innerHTML = ''; const o0 = document.createElement('option'); o0.value=''; o0.textContent='（选择角色）'; charSel.appendChild(o0); for (const c of chars) { if(!c||!c.name) continue; const o=document.createElement('option'); o.value=String(c.name); o.textContent=`${c.name} · ${c.class||''} · Lv${c.level||''} · ${c.league||''}`; o.dataset.league=String(c.league||''); o.dataset.realm=String(c.realm||'pc'); charSel.appendChild(o);} }
+    // 选角色自动带出 league + 服务器(realm)
+    if (charSel) charSel.onchange = () => { const sel = charSel.options[charSel.selectedIndex]; if (sel && sel.dataset) { if (sel.dataset.league && leagueSel) leagueSel.value = sel.dataset.league; const ar = document.getElementById('poe-api-realm'); if (ar && sel.dataset.realm) ar.value = (sel.dataset.realm==='cn'?'cn':sel.dataset.realm||'pc'); } };
+    if (hint) hint.textContent = chars.length ? `${chars.length} 个角色；选服务器/League/角色后读取装备/天赋。` : '未取到角色（先 poe:listCharacters 成功）。';
   }
 
   function value(id) { const el = document.getElementById(id); return el && 'value' in el ? String(el.value) : ''; }
