@@ -112,8 +112,13 @@
         accountName: value('poe-account'), characterName: value('poe-character'), league: value('poe-league'),
         realm: 'cn',
       });
-      renderPoeStatus(r); // 不含 cookie
-      if (window.agentPoe1.poe.status) renderPoeStatus(await window.agentPoe1.poe.status());
+      renderPoeStatus(r); // 不含 cookie；先显示结果/诊断
+      // 追加登录态（不覆盖 r 的 message）
+      if (window.agentPoe1.poe.status) {
+        const st = await window.agentPoe1.poe.status();
+        const el = document.getElementById('poe-status');
+        if (el) el.textContent = JSON.stringify({ result: r, status: st }, null, 2);
+      }
     } catch (e) { renderPoeStatus({ error: { message: String(e) } }); }
   }
 

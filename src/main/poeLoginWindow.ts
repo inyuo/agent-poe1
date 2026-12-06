@@ -20,6 +20,8 @@ export interface OpenPoeCnLoginOptions {
   league?: string;
   /** 超时 ms（默认 5min）。 */
   timeoutMs?: number;
+  /** 状态回调（**不含 secret**）。 */
+  onStatus?: (message: string) => void;
 }
 
 export interface PoeCnLoginResult {
@@ -97,8 +99,11 @@ export async function openPoeCnLoginWindow(opts: OpenPoeCnLoginOptions): Promise
 
     timer = setTimeout(() => finish({ ok: false, message: '登录超时（未获取到国服 cookie；可手动粘贴登录）', hasSecret: opts.store.status().hasSecret }), timeoutMs);
 
+    // 加载失败 **不关窗**：保留窗口让用户看到/重试；只有成功取到 PoE 会话 cookie 才关。**不声称成功。**
     win.loadURL(loginUrl).catch((e: unknown) => {
-      finish({ ok: false, message: `加载国服登录页失败：${e instanceof Error ? e.message : String(e)}（URL 可能不可用/需网络；不声称成功）`, hasSecret: opts.store.status().hasSecret });
+      const msg = `加载国服登录页失败：${e instanceof Error ? e.message : String(e)}（URL 可能不可用/需网络/被风控；窗口保留，可重试或手动粘贴 cookie；不绕 Cloudflare）`;
+      try { void win.webContents.executeJavaScript(`document.title=${JSON.stringify('登录页加载失败')}`).catch(()=>{}); } catch { /* ignore */ }
+      void opts.onStatus?.(msg); // 不 finish/close
     });
   });
 }
