@@ -50,7 +50,7 @@ export async function openPoeCnLoginWindow(opts: OpenPoeCnLoginOptions): Promise
 
   const ses = win.webContents.session;
 
-  return await new Promise<PoeCnLoginResult>((resolve) => {
+  return await new Promise<PoeCnLoginResult>(async (resolve) => {
     let done = false;
     let timer: NodeJS.Timeout | null = null;
 
@@ -62,9 +62,10 @@ export async function openPoeCnLoginWindow(opts: OpenPoeCnLoginOptions): Promise
       try { win.webContents.removeListener('did-redirect-navigation', scan); } catch { /* ignore */ }
     };
 
-    const finish = (r: PoeCnLoginResult): void => {
+    const finish = (r: PoeCnLoginResult, closeWindow = false): void => {
       if (done) return; done = true; cleanup();
-      try { if (!win.isDestroyed()) win.close(); } catch { /* ignore */ }
+      // **不自动关窗**（避免“一闪而过看不到结果”）；`closeWindow` 保留参数但默认不关；用户自己关。
+      void closeWindow;
       resolve(r);
     };
 
@@ -82,9 +83,9 @@ export async function openPoeCnLoginWindow(opts: OpenPoeCnLoginOptions): Promise
           ...(opts.characterName ? { characterName: opts.characterName } : {}),
           ...(opts.league ? { league: opts.league } : {}),
         });
-        finish({ ok: true, message: '已获取国服登录 cookie 并本机加密保存（不回显）', hasSecret: status.hasSecret, sessionName: hit.sessionName, status });
+        finish({ ok: true, message: '已获取国服登录 cookie 并本机加密保存（不回显）', hasSecret: status.hasSecret, sessionName: hit.sessionName, status }, false);
       } catch (e) {
-        finish({ ok: false, message: `保存国服登录态失败：${e instanceof Error ? e.message : String(e)}`, hasSecret: false });
+        finish({ ok: false, message: `保存国服登录态失败：${e instanceof Error ? e.message : String(e)}（窗口保留；可重试或手动粘贴 cookie；不声称成功）`, hasSecret: false }); // 不关窗
       }
     };
 
@@ -98,6 +99,13 @@ export async function openPoeCnLoginWindow(opts: OpenPoeCnLoginOptions): Promise
     win.on('closed', () => finish({ ok: false, message: '登录窗口已关闭（未获取到国服 cookie；可手动粘贴 session cookie 登录）', hasSecret: opts.store.status().hasSecret }));
 
     timer = setTimeout(() => finish({ ok: false, message: '登录超时（未获取到国服 cookie；可手动粘贴登录）', hasSecret: opts.store.status().hasSecret }), timeoutMs);
+
+    // **启动清空独立 `poe-cn-login` partition**（不影响主窗口 session、不影响 `PoeAuthStore`、不影响你的系统浏览器）；避免残留/预登录 cookie 误判。
+    try {
+      await ses.clearStorageData();
+      await ses.clearCache();
+      try { await (ses.cookies as { flushStore?: () => Promise<void> }).flushStore?.(); } catch { /* ignore */ }
+    } catch { /* best-effort */ }
 
     // 加载失败 **不关窗**：保留窗口让用户看到/重试；只有成功取到 PoE 会话 cookie 才关。**不声称成功。**
     win.loadURL(loginUrl).catch((e: unknown) => {
