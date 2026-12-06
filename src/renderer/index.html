@@ -152,7 +152,7 @@
           驱动无头 PathOfBuilding <code>pob</code>（pob4agents PoE1）。**pob/PoE 不调用大模型**；`pob:*` 受 `PobExecutePolicy` 收口（只读、无 `--apply`、no trade write、no self-update、no shell、no secret 传 `pob`）。
           本机无 `pob`/未 `pob bootstrap` 会诚实 `not-found`/`not-bootstrapped`。**真实 pob 引擎未在此验证。**
         </p>
-        <fieldset id="pob-path-card"><legend>pob 安装目录 / pob.exe（用户配置，本地保存）</legend>
+        <fieldset id="pob-path-card" hidden style="display:none"><legend>pob 安装目录 / pob.exe（用户配置，本地保存）</legend>
           <input id="pob-path" type="text" placeholder="pob 安装目录 或 pob.exe 完整路径，如 C:\pob 或 C:\pob\pob.exe" />
           <div class="row"><button id="pob-path-save" type="button">保存并重新发现 pob</button><button id="pob-path-clear" type="button">清除</button></div>
           <p id="pob-path-status" class="hint"></p></fieldset>
