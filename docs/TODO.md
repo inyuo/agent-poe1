@@ -10,6 +10,28 @@
 - [x] 文档无痕切换：AGENTS/CLAUDE + docs（README/TODO/PROGRESS/HANDOFF/ARCHITECTURE/DEVELOPMENT/STRUCTURE）。
 - [ ] 联网机器：`npm install && npm test && npm run typecheck && npm run start`；`pob bootstrap && pob status`；`npm run dist:win`；`git push`。
 
+## 当前补充节点：`pob4agents` safe integration + 登录 + 大模型 API 配置（TDD）
+
+spec/plan：`/Users/jinyu/.opencode/plan/2026-12-02-agent-poe1-pob4agents-integration-spec.md` + `docs/superpowers/plans/2026-12-02-agent-poe1-pob4agents-integration.md`。本轮 **不声称 `pob4agents` `ALL` 完成**。
+
+- [x] `PobCliResolver` + `discoverPob` `isFile`：`POB_EXE` / `pobCliPath`；explicit no fallback；`not-configured/not-found/not-a-file/not-executable/unsupported-platform`；Windows `pob.exe` / POSIX `pob`；empty `resources/pob` no `PobSidecar` no `EACCES`。
+- [x] `PobConnection`：`not-configured/not-found/not-executable/not-bootstrapped/ready/error`；`connectionFromCliResolution` / `connectionFromPobStatus` / `redactedConnection`。
+- [x] `PobCapabilityCatalog`：`pob help --json` / `pob <command> --help` / `pob --version` / `pob status --json`；unknown shape raw no invented commands；no hardcoded full table。
+- [x] `PobExecutePolicy` + `PobIntegration`：`pob:execute` array `command/args`; no shell; no `--apply`; no trade write; no `pob self-update`; no silent update; no secret args; no `pob` key forwarding。
+- [x] `pob:resolveCli` / `pob:connection` / `pob:capabilities` / `pob:execute` IPC + preload safe API。
+- [x] `PoeSession` + `PoeApiClient` + `PoeAuthStore` + `poe:*` + `登录` UI：global/tw/cn；public + cookie；`POESESSID/POE_COOKIE`；`POE_CN_SESSID/POE_CN_COOKIE`；read-only `get-characters/get-items/get-passive-skills`；no `pob` required for raw；no password；no renderer secret；`safeStorage`；no `poe:getSecret`；no `pob` secret injection yet。
+- [x] `AgentProvider` + `AgentProviderClient` + `AgentProviderStore` + `agent-provider:*` + `配置大模型 API` UI：OpenAI-compatible / Anthropic / custom；**actual `agent-provider:call`**；OpenAI-compatible `stream=true` SSE；Anthropic non-stream；no key renderer/logs/args/repo/`pob`；`safeStorage`；no `agent-provider:getSecret`；no `api.github.com`。
+- [x] 默认大模型配置：`openai-compatible` + `https://api-inference.modelscope.cn/v1` + `deepseek-ai/DeepSeek-V4-Pro-0813` + `stream=true`；**no default API key**；user must rotate any key pasted in chat。
+- [x] `npm test` **174/174**；`npm run typecheck`；`npm run build`；`npm run start` Electron；`git diff --check`。
+- [ ] 真实 `pob4agents` PoE1 `pob` binary + license + `pob bootstrap` + `pob status` + `pob help --json` smoke；当前 `POB_NOT_ON_PATH`; `POB_EXE` unset; `resources/pob` no `pob`/`pob.exe`; no `pob4agents` bundle; no `pob` ready。
+- [ ] `pob4agents` `ALL` safe passthrough + curated UI；no `--apply`; no trade write; no `pob self-update`; no `pob2`; no silent update。
+- [ ] `BuildSnapshot` / PoB export code / `BuildDiff` equipment/jewels/talents/skills/config/missing/equivalent；`pob` recalc；no inventory claim。
+- [ ] `PriceEstimate` read-only trade；no fake 0；no inventory/final purchase guarantee。
+- [ ] 真实 `safeStorage` + PoE 登录 smoke；embedded official browser login separate；易刷具体实现本环境不可核实。
+- [ ] 真实模型 provider smoke + rotated key；optional Anthropic streaming；model list；no secret output；no `pob` forwarding。
+- [ ] `PobSidecar` PoE secret injection for `pob4agents` `pob profile/load` in later login-to-`pob` phase；main-process only；no renderer secret。
+- [ ] finishing-a-development-branch + `npm run dist:win` + Windows smoke + commit/push verification。
+
 ## 子项目 1：应用壳 + pob sidecar（进行中）
 
 spec/plan 见 `docs/superpowers/`。TDD。
@@ -48,7 +70,7 @@ spec/plan 见 `docs/superpowers/`。TDD。
 
 ## 附加：通用大模型 API 配置 + 应用内配置入口（feature/llm-config，可选默认关闭）
 
-> 非原始子项目范围的增量；与"复用 pob、不重写 PoE 逻辑"不冲突。**本应用本身不调用大模型**；此能力为用户/后续功能提供**通用大模型 API 配置**。
+> 非原始子项目范围的增量；与"复用 pob、不重写 PoE 逻辑"不冲突。**pob/PoE 功能不调用大模型、不自动发数据**；此能力为用户/后续功能提供**通用大模型 API 配置**；模型实际调用另见已合并 `feature/pob4agents-integration` `agent-provider:call`。
 
 - [x] 纯逻辑 `src/core/llmConfig.ts`：`LlmConfig`/`PublicLlmConfig`（**不含 key**）、`DEFAULT_LLM_CONFIG`（disabled + OpenAI 兼容）、`validateLlmBaseUrl`（http/https、无 userinfo、无 hash、长度上限）、`normalizeLlmConfig`、`sanitizeLlmConfigPatch`（IPC 白名单+长度上限）、`buildChatCompletionsUrl`、`buildChatCompletionsRequest`（通用 OpenAI 兼容 `POST {base}/chat/completions` + `Authorization: Bearer`；**key 只进 header，不进 url/body；无 key 不加 header**）、`extractChatCompletionText`、`redactApiKey`、`toPublicLlmConfig`；TDD（106→126 测试）。
 - [x] 安全存储 `src/core/llmConfigStore.ts`：非敏感 `config.json`；**API key 加密落盘**（注入 `SecretBox`=Electron `safeStorage`）；**safeStorage 不可用→仅内存、不写明文**；损坏文件不抛；`getApiKey` **main-only 永不 IPC**；`setConfig` 不能写 key；TDD。

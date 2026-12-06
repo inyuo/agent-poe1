@@ -24,6 +24,8 @@ export interface DiscoverPobOptions {
   exeNames: string[];
   /** 文件存在性注入（纯函数，便于测试）。 */
   exists: (p: string) => boolean;
+  /** 是否真实文件（非目录）注入；缺省退回 `exists` 以保持旧调用兼容。 */
+  isFile?: (p: string) => boolean;
 }
 
 /**
@@ -31,11 +33,12 @@ export interface DiscoverPobOptions {
  */
 export function discoverPob(opts: DiscoverPobOptions): DiscoveredPob | null {
   const { platform, exeNames, exists } = opts;
+  const fileExists = opts.isFile ?? exists;
   const names = exeNames.length > 0 ? exeNames : defaultExeNames(platform);
 
   // 1) bundled
   for (const base of opts.bundledPaths) {
-    const hit = checkBase(platform, base, names, exists);
+    const hit = checkBase(platform, base, names, fileExists);
     if (hit) return { exePath: hit, source: 'bundled' };
   }
 
@@ -43,26 +46,26 @@ export function discoverPob(opts: DiscoverPobOptions): DiscoveredPob | null {
   for (const dir of opts.pathDirs) {
     for (const name of names) {
       const cand = joinPath(platform, dir, name);
-      if (exists(cand)) return { exePath: cand, source: 'path' };
+      if (fileExists(cand)) return { exePath: cand, source: 'path' };
     }
   }
 
   // 3) known-location
   for (const base of opts.knownLocations) {
-    const hit = checkBase(platform, base, names, exists);
+    const hit = checkBase(platform, base, names, fileExists);
     if (hit) return { exePath: hit, source: 'known-location' };
   }
 
   return null;
 }
 
-function checkBase(platform: Platform, base: string, names: string[], exists: (p: string) => boolean): string | null {
+function checkBase(platform: Platform, base: string, names: string[], fileExists: (p: string) => boolean): string | null {
   // base 本身就是可执行文件
-  if (exists(base)) return base;
-  // base 是目录：拼 exeNames
+  if (fileExists(base)) return base;
+  // base 是目录：拼 exeNames；目录本身不返回
   for (const name of names) {
     const cand = joinPath(platform, base, name);
-    if (exists(cand)) return cand;
+    if (fileExists(cand)) return cand;
   }
   return null;
 }

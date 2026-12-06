@@ -1,10 +1,9 @@
-import { app, BrowserWindow, session } from 'electron';
-import { existsSync } from 'node:fs';
+import { app, BrowserWindow, session, ipcMain } from 'electron';
+import { accessSync, constants, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PobSidecar } from '../core/PobSidecar.ts';
-import { discoverPob, defaultExeNames } from '../core/discoverPob.ts';
 import { pobRuntimeDirFor } from '../core/runtimeDirs.ts';
 import type { Platform } from '../core/types.ts';
 import { NodeProcessRunner } from './nodeProcessRunner.ts';
@@ -15,6 +14,13 @@ import type { LlmConfigStore } from '../core/llmConfigStore.ts';
 import { stopPobDaemon } from './stopPobDaemon.ts';
 import { appSafeStorage } from './safeStorage.ts';
 import { installApplicationMenu } from './menu.ts';
+import { resolvePobCliFromApp } from './pobCliDiscovery.ts';
+import { PoeApiClient } from '../core/PoeApiClient.ts';
+import { AgentProviderClient } from '../core/AgentProviderClient.ts';
+import { PoeAuthStore } from './poeAuthStore.ts';
+import { registerPoeIpc } from './poeIpc.ts';
+import { AgentProviderStore } from './agentProviderStore.ts';
+import { registerAgentProviderIpc } from './agentProviderIpc.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const APP_NAME = 'agent-poe1';
@@ -63,29 +69,21 @@ async function onReady(): Promise<void> {
   const appData = app.getPath('appData');
   pobRuntimeDir = pobRuntimeDirFor(appData, APP_NAME, platform);
 
-  // 发现 pob sidecar
-  const bundled = [
-    join(process.resourcesPath, 'pob'),
-    join(app.getAppPath(), 'resources', 'pob'),
-    join(__dirname, '..', '..', 'resources', 'pob'),
-  ];
-  const pathDirs = (process.env.PATH ?? process.env.Path ?? '').split(platform === 'win32' ? ';' : ':').filter(Boolean);
-  const knownLocations = platform === 'win32'
-    ? [join(process.env.LOCALAPPDATA ?? '', 'pob', 'pob.exe'), 'C:\\pob\\pob.exe', join(process.env.USERPROFILE ?? '', '.local', 'bin', 'pob.exe')]
-    : [join(process.env.HOME ?? '', '.local', 'bin', 'pob'), '/usr/local/bin/pob', '/opt/pob/pob'];
-
-  const found = discoverPob({
+  // 发现 pob sidecar：POB_EXE 显式路径优先；目录不当可执行；POB_EXE 不转发给 pob 子进程。
+  const found = resolvePobCliFromApp({
+    env: process.env,
     platform,
-    bundledPaths: bundled,
-    pathDirs,
-    knownLocations,
-    exeNames: defaultExeNames(platform),
+    appPath: app.getAppPath(),
+    resourcesPath: process.resourcesPath,
+    home: process.env.HOME,
     exists: (p) => existsSync(p),
+    isFile: isFileSync,
+    isExecutable: isExecutableSync,
   });
 
-  if (found) {
+  if (found.ok && found.path) {
     sidecar = new PobSidecar({
-      exePath: found.exePath,
+      exePath: found.path,
       runner: new NodeProcessRunner(),
       env: process.env as Record<string, string>,
       runtimeDir: pobRuntimeDir,
@@ -103,8 +101,37 @@ async function onReady(): Promise<void> {
   // 通用大模型 API 配置（可选，默认关闭；key 仅 main 持有 + safeStorage 加密；不进 renderer/日志/命令行）
   llmStore = createLlmConfigStore(app.getPath('userData'));
   registerLlmIpc(() => llmStore);
+
+  // ---- 来自 feature/pob4agents-integration ----
+  // PoE 登录/会话（pob4agents 登录态参考；safeStorage 本机加密；不进 renderer/日志/命令行/pob；只读；不绕 Cloudflare）
+  const poeAuthStore = new PoeAuthStore({
+    sessionPath: join(app.getPath('userData'), 'poe-session.json'),
+    secretPath: join(app.getPath('userData'), 'poe-session.enc'),
+    crypto: appSafeStorage,
+  });
+  const poeApiClient = new PoeApiClient((url, init) => fetch(url, init));
+  registerPoeIpc({ store: poeAuthStore, apiClient: poeApiClient, ipc: ipcMain });
+
+  // model provider（pob4agents AgentProvider；**与 feature/llm-config 的通用 LLM 配置并存，后续收敛命名**）
+  const agentProviderStore = new AgentProviderStore({
+    configPath: join(app.getPath('userData'), 'agent-provider.json'),
+    secretPath: join(app.getPath('userData'), 'agent-provider.enc'),
+    crypto: appSafeStorage,
+  });
+  const agentProviderClient = new AgentProviderClient((url, init) => fetch(url, init));
+  registerAgentProviderIpc({ store: agentProviderStore, apiClient: agentProviderClient, ipc: ipcMain });
   createWindow();
   installApplicationMenu(() => mainWindow);
+}
+
+function isFileSync(p: string): boolean {
+  try { return statSync(p).isFile(); } catch { return false; }
+}
+
+function isExecutableSync(p: string): boolean {
+  if (!isFileSync(p)) return false;
+  if (platform === 'win32') return /\.(exe|cmd|bat|com)$/i.test(p) || p.toLowerCase().endsWith('pob');
+  try { accessSync(p, constants.X_OK); return true; } catch { return false; }
 }
 
 function createWindow(): void {

@@ -1,6 +1,6 @@
 import { safeStorage } from 'electron';
 
-/** Electron `safeStorage` 预留（子项目 2 用于本机加密存储凭证；本子项目不存凭证）。 */
+/** Electron `safeStorage`：本机加密存储 PoE session / model API key；不暴露 renderer；不进 `pob`。 */
 export const appSafeStorage = {
   isEncryptionAvailable(): boolean {
     try { return safeStorage.isEncryptionAvailable(); } catch { return false; }

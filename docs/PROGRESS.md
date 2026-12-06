@@ -1,19 +1,26 @@
 # 整体项目进度（PROGRESS）
 
-最近更新：2026-12-02
+最近更新：2026-12-06
 
 ## 当前节点
 
-**子项目 1：Task 1–13 done；`npm test` **129/129**（feature/llm-config；origin/main 基线 106 + LLM 23；origin/main 本身 106/106）；`npm run typecheck`+`build`+`dist:win` 真实通过；最终 review With fixes；**`main`/`origin/main` `15ded92→69b87b0`；`feature/llm-config` 已合并 origin/main；`origin/feature/pob4agents-integration` 未合并**；**仍未** `npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob.exe` bundle / Windows 运行 / 代码签名。** 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
+**子项目 1 shell 已完成；`feature/llm-config` 通用大模型 API + `origin/feature/pob4agents-integration` `pob4agents` safe integration + PoE 登录 + model provider 已合并。**
+- `origin/main` `15ded92→69b87b0`；**`feature/llm-config` 已合并 `origin/main` + `origin/feature/pob4agents-integration` `b53858d`**。
+- **`npm test`：合并后以实测为准**（单分支 `feature/llm-config` 129；`pob4agents-integration` 174；合并后复核）；`npm run typecheck` + `npm run build` + `npm run dist:win` 真实；最终 review With fixes。
+- 已纳入用户长期指令：每节点同步 `https://github.com/inyuo/agent-poe1.git` + 更新待办/进度/文档 + 无痕切换 IDE。
 
-**附加节点（feature/llm-config）**：通用大模型 API 配置 + 应用内配置入口（可选默认关闭；本应用不调用大模型）。`npm test` **129/129**；typecheck/build/dist:win 通过；产出 exe。**401 诊断修复：key `trim()` + 点“测试连接”先保存再测；HTTP 401 如实显示不伪装成功**。见 `docs/TODO.md`「附加」+ `docs/HANDOFF.md`。
+**`feature/llm-config`**：通用 OpenAI 兼容 LLM API + 应用内配置入口（可选默认关闭）+ `llm:*` + key `trim()` + 点“测试连接”先保存再测 + **HTTP 401 如实不伪装成功** + `LLM_API_KEY`；产出 exe。
+
+**`feature/pob4agents-integration`（已合并）**：`PobCliResolver/PobConnection/PobCapabilityCatalog/PobExecutePolicy/PobIntegration` safe `pob:*`；`pob4agents ALL` scope selected but **not fully migrated**；no `pob2`; no `--apply`; no trade write; no `pob self-update`；`PoeSession/PoeApiClient/PoeAuthStore/poe:*` `登录` UI + raw no-`pob` PoE + `safeStorage` no secret renderer **no `pob` secret injection yet**；`AgentProvider/AgentProviderClient/AgentProviderStore/agent-provider:*` `配置大模型 API` + **actual `agent-provider:call`** OpenAI-compatible+Anthropic+custom streaming no key output no `pob` forwarding；默认 `openai-compatible`+modelscope+`stream=true` **no default API key**。**与 `feature/llm-config` `llmConfig*` 并存，后续收敛命名。**
+
+**仍未** `npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob.exe` bundle / Windows `dist:win`/运行 / 代码签名 / 真实 safeStorage / 真实 provider / 真实 PoE 登录 smoke / 真实模型 smoke / `pob4agents ALL` / `BuildDiff`/`PriceEstimate`. **不声称未运行的检查通过。**
 
 ## 子项目总览
 
 | # | 子项目 | 状态 |
 |---|---|---|
 | 1 | 应用壳 + pob sidecar（Windows Electron + `pob` + 安全 + 打包） | 基本完成（Task 1–13；最终 review With fixes；`dist:win` 真实；见 `docs/superpowers/plans/2026-11-30-agent-poe1-shell.md`） |
-| 2 | 登录与会话（**易刷参考** + pob4agents 登录态；POESESSID/POE_COOKIE/POE_CN_*；安全存储；只读） | 未开始；**本环境无法核实易刷具体实现** |
+| 2 | 登录与会话（**易刷参考** + pob4agents 登录态；POESESSID/POE_COOKIE/POE_CN_*；安全存储；只读） | 进行中；`PoeSession` + `PoeApiClient` + `safeStorage` + `登录` UI + raw no-`pob` read-only；`PobSidecar` secret injection + 真实 smoke 未完成；**本环境无法核实易刷具体实现** |
 | 3 | 构筑导入 + `pob compare` 三基线 + 缺口 + `pob weights` | 未开始 |
 | 4 | 天赋树 `pob tree *` | 未开始 |
 | 5 | 市集 `pob trade` + `pob trade plan` | 未开始 |
@@ -31,12 +38,14 @@
 - 项目 `agent-poe1/` `git init`；**复制 GPL-3.0 LICENSE**；脚手架 package.json/tsconfig×2/electron-builder/.gitignore/scripts。
 - 文档：AGENTS/CLAUDE/README/THIRD_PARTY + docs/* + docs/superpowers/*。
 - 用户指令已纳入：**remote inyuo/agent-poe1 + 每节点同步 + 待办/进度/文档及时更新 + 无痕切换 IDE 文档**。
+- **2026-12-02 `pob4agents` safe integration**：`docs/superpowers/plans/2026-12-02-agent-poe1-pob4agents-integration.md`；`PobCliResolver`, `PobConnection`, `PobCapabilityCatalog`, `PobExecutePolicy`, `PobIntegration`, `PoeSession`, `PoeApiClient`, `PoeAuthStore`, `PoeIpc`, `AgentProvider`, `AgentProviderClient`, `AgentProviderStore`, `AgentProviderIpc`.
+- **大模型 API**：用户确认 `配置大模型 API` UI + actual `agent-provider:call`; no model key in `pob`; `PobExecutePolicy` no `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`; no `api.github.com`.
 
 ## 环境限制（诚实）
 
-- **网络因环境而异**：有的环境 github.com 超时 / npm 离线 / 无 push 凭证；有的机器经 **本机 Clash Verge（mihomo）代理 `http://127.0.0.1:7897`**（`git http.proxy/https.proxy` + npm `proxy/https-proxy`；`ELECTRON_MIRROR`，本会话用 `https://registry.npmmirror.com/-/binary/electron/`）真实 `npm install`+`typecheck`+`build`+`dist:win`+`git push`+`git pull`。
-- **本会话实测**：`npm test` **129/129**；`npm run typecheck`；`npm run build`；`npm run dist:win`；合并 `origin/main`；推送（经代理）。**早期“离线不可验证”表述指当时环境，不适用于本会话；不声称每台机器都一样。**
-- **仍未验证**：`npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob.exe` bundle / Windows 运行 / 签名 / 真实 safeStorage / 真实 provider。**不声称未运行的检查通过**；**不声称已推送**（推送失败会如实记录）。
+- **网络因环境而异**：有的环境 github.com 超时 / npm 离线 / 无 push 凭证；有的机器经 **本机 Clash Verge（mihomo）代理 `http://127.0.0.1:7897`**（`git http.proxy/https.proxy` + npm `proxy/https-proxy`；`ELECTRON_MIRROR`，本会话 `https://registry.npmmirror.com/-/binary/electron/`；`ELECTRON_BUILDER_BINARIES_MIRROR`）真实 `npm install`+`typecheck`+`build`+`dist:win`+`git push`+`git pull`.
+- **本会话实测（合并后复核）**：`npm test`（不照抄单分支数）；`npm run typecheck`；`npm run build`；`npm run dist:win`；合并 `origin/main` + `origin/feature/pob4agents-integration`；推送（经代理）。**早期“离线不可验证”与单分支 106/129/174 数均不直接适用于合并后；不声称每台机器都一样。**
+- **仍未验证**：`npm run start` 真机 GUI / `pob bootstrap` 真引擎 / `pob` `POB_NOT_ON_PATH` / `pob.exe` bundle / Windows `dist:win` / Windows 运行 / 签名 / 真实 safeStorage / 真实 provider / 真实 PoE 登录 / 真实模型 API smoke / `pob4agents ALL`. **不声称未运行的检查通过**；**不声称已推送**（失败如实记录）。
 
 ## Rulings（决策台账摘要；完整见 executing-plans ledger）
 
