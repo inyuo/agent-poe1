@@ -119,8 +119,18 @@
       let ctx = value('ai-context');
       if ($('ai-use-pob-context') && $('ai-use-pob-context').checked) {
         const pob = (document.getElementById('pob-out')||document.getElementById('out'))?.textContent || '';
-        const poe = document.getElementById('poe-out')?.textContent || '';
-        ctx = [ctx, pob, poe].filter(Boolean).join('\\n---\\n');
+        let poe = document.getElementById('poe-out')?.textContent || '';
+        // 自动收集登录用户：角色 + 装备 + 天赋 + 流派 + league（**只读、不传 secret、不需手动再点**）
+        try {
+          const st = window.agentPoe1.poe?.status ? await window.agentPoe1.poe.status() : null;
+          const characterName = value('poe-character-select') || value('poe-character');
+          const league = value('poe-league-select') || value('poe-league');
+          const apiRealm = value('poe-api-realm') || 'pc';
+          let raw = null;
+          if (characterName && window.agentPoe1.poe?.getRawCharacter) raw = await window.agentPoe1.poe.getRawCharacter({ characterName, league, apiRealm });
+          poe = JSON.stringify({ status: st, characterName, league, apiRealm, rawCharacter: raw }, null, 2);
+        } catch { /* 保留 #poe-out */ }
+        ctx = [ctx, pob, poe].filter(Boolean).join(String.fromCharCode(10)+'---'+String.fromCharCode(10));
       }
       // pob4agents + 只分析给定输出 + 选中流派 + no trade write（renderer 构造 system；不传 secret）
       const system = [
