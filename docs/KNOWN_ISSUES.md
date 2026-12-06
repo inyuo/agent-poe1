@@ -7,6 +7,8 @@
 
 **2026-12-02 同步（pull latest）**：经本机 Clash `127.0.0.1:7897` `git fetch`/`merge origin/main`；`origin/main` `15ded92→69b87b0`（应用菜单 `src/main/menu.ts` File/Edit/View/Window/Help + Preferences 占位；**CSP `frame-ancestors` 从 meta 移到 HTTP header**；诚实 no-AI 说明；docs 进度同步）。**合并冲突已解决**（AGENTS/PROGRESS 测试命令与网络边界、`menu.ts` **no-AI vs `feature/llm-config` LLM 配置**措辞已诚实对齐）。发现远端 **`origin/feature/pob4agents-integration`** `b53858d`（**pob4agents safe integration + PoE login + model provider/AgentProvider**，43 files +3234），**本会话未合并**（与本分支 LLM/登录范围相邻，需单独评审）。**`git push`/`git pull` 本会话经代理成功，不声称无代理可达。**
 
+**2026-12-06 重新拉取**：经 Clash `127.0.0.1:7897` `git fetch origin` + `git pull --ff-only`；远端无新提交（`origin/main` 仍 `69b87b0`、`origin/feature/llm-config` `4b5116f`、`origin/feature/pob4agents-integration` `b53858d`），**Already up to date，工作区干净**；**本分支此前无 upstream tracking（`git pull` 报 no tracking information）→ `git branch --set-upstream-to=origin/feature/llm-config`**；本会话 shell 有时 **Windows PowerShell（`;`，无 `Select-Object`）有时 `/usr/bin/bash`**，勿假定一种；typecheck + **129/129** 通过。
+
 ---
 
 ## A. 文档漂移（doc drift；部分已修正，部分待清理）
