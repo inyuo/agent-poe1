@@ -26,6 +26,9 @@ contextBridge.exposeInMainWorld('agentPoe1', {
     listCharacters: () => ipcRenderer.invoke('poe:listCharacters'),
     getRawCharacter: (input) => ipcRenderer.invoke('poe:getRawCharacter', sanitizePoeRawCharacter(input)),
     openCnLogin: (input) => ipcRenderer.invoke('poe:openCnLogin', sanitizePoeOpenCnLogin(input)), // 内嵌国服登录；不回传 cookie
+    openMarket: (realm) => ipcRenderer.invoke('poe:openMarket', typeof realm === 'string' ? realm : undefined), // 只读打开对应服务器市集
+    openPoeNinja: (input) => ipcRenderer.invoke('poeNinja:open', sanitizePoeNinja(input)), // 不爬 poe.ninja
+    openExternal: (url) => ipcRenderer.invoke('shell:openExternal', typeof url === 'string' ? url : undefined),
   },
 });
 
@@ -87,6 +90,13 @@ function sanitizePoeOpenCnLogin(input) {
   if (typeof input.league === 'string') out.league = input.league;
   if (Array.isArray(input.cookieDomains)) out.cookieDomains = input.cookieDomains.filter((x) => typeof x === 'string');
   if (Array.isArray(input.sessionNames)) out.sessionNames = input.sessionNames.filter((x) => typeof x === 'string');
+  return out;
+}
+
+function sanitizePoeNinja(input) {
+  if (!input || typeof input !== 'object') return {};
+  const out = {};
+  for (const k of ['locale','league','class','skill','search']) if (typeof input[k] === 'string') out[k] = input[k];
   return out;
 }
 

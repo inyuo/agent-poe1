@@ -88,6 +88,11 @@
   }
 
   // ---- ai对话（统一 API）----
+  function selectedArchetype() {
+    const sel = value('ai-build-select');
+    if (sel === '__custom__') return value('ai-build-custom').trim();
+    return sel.trim();
+  }
   async function aiSend() {
     const prompt = $('ai-prompt').value;
     const out = $('ai-output'); const status = $('ai-status');
@@ -95,7 +100,23 @@
     if (!prompt.trim()) return;
     if (status) status.textContent = '发送中…';
     try {
-      const r = await window.agentPoe1.llmCall({ messages: [{ role: 'user', content: prompt }] });
+      const archetype = selectedArchetype();
+      let ctx = value('ai-context');
+      if ($('ai-use-pob-context') && $('ai-use-pob-context').checked) {
+        const pob = (document.getElementById('pob-out')||document.getElementById('out'))?.textContent || '';
+        const poe = document.getElementById('poe-out')?.textContent || '';
+        ctx = [ctx, pob, poe].filter(Boolean).join('\\n---\\n');
+      }
+      // pob4agents + 只分析给定输出 + 选中流派 + no trade write（renderer 构造 system；不传 secret）
+      const system = [
+        '你是 PoE1 构筑分析助手。参照 pob4agents（PobIntegration/PobCapabilityCatalog/PobExecutePolicy/`pob`，只读；no `--apply`/no trade write/no self-update/no shell/no secret 传 `pob`; `pob` 不收模型 key）。',
+        archetype ? `用户选择的流派：${archetype}。围绕该流派分析流派、装备(items)、天赋(passives/tree)。` : '用户未指定流派。',
+        '只分析/只根据用户提供的 `pob` 分析结果、`PoeRawCharacter`(items/passives)、`PobCapabilityCatalog`、登录/league 等给定输出；不编造、不猜、不伪造数值；缺数据说明“未提供/未验证”；标注来源；只读不交易不下单；不要求用户提供/输出任何 secret/cookie/`POESESSID`/`LLM_API_KEY`。',
+        ctx ? `
+附加上下文：
+${ctx.slice(0, 12000)}` : '',
+      ].join(String.fromCharCode(10));
+      const r = await window.agentPoe1.llmCall({ messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }] });
       if (out) out.textContent = r.ok ? (r.text || '') : ('❌ ' + r.message + (r.status != null ? ` (HTTP ${r.status})` : ''));
       if (status) { status.textContent = r.ok ? 'ok' : 'failed'; status.className = 'hint ' + (r.ok ? 'ok' : 'bad'); }
     } catch (e) { if (out) out.textContent = '❌ ' + String(e); if (status) status.textContent = 'failed'; }
@@ -135,6 +156,11 @@
     restorePick();
     const checkBtn = document.getElementById('poe-check-data');
     if (cnBtn) cnBtn.addEventListener('click', openCnLogin);
+    const marketBtn = document.getElementById('poe-market');
+    if (marketBtn) marketBtn.addEventListener('click', async () => {
+      try { const realm = value('poe-api-realm') || 'cn'; const r = await window.agentPoe1?.poe?.openMarket?.(realm); renderPoeOut(r); }
+      catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); }
+    });
     if (checkBtn) checkBtn.addEventListener('click', async () => {
       const el = document.getElementById('poe-check');
       try { const r = window.agentPoe1?.poe?.checkData ? await window.agentPoe1.poe.checkData() : { error: 'bridge missing' }; if (el) el.textContent = JSON.stringify(r, null, 2); }
@@ -226,11 +252,14 @@
 
   // ---- bindings ----
   const refreshBtn = $('refresh'); if (refreshBtn) refreshBtn.addEventListener('click', refresh);
+  const poeNinjaBtn = $('pob-poe-ninja'); if (poeNinjaBtn) poeNinjaBtn.addEventListener('click', async () => {
+    try { await window.agentPoe1?.poe?.openPoeNinja?.({ locale: 'zh-tw', league: value('poe-league-select')||value('poe-league'), search: value('pob-poe-ninja-query') }); } catch { /* ignore */ }
+  });
   const saveBtn = $('llm-save'); if (saveBtn) saveBtn.addEventListener('click', saveLlm);
   const clearBtn = $('llm-clear-key'); if (clearBtn) clearBtn.addEventListener('click', clearLlmKey);
   const testBtn = $('llm-test'); if (testBtn) testBtn.addEventListener('click', testLlm);
   const aiSendBtn = $('ai-send'); if (aiSendBtn) aiSendBtn.addEventListener('click', aiSend);
-  const aiClearBtn = $('ai-clear'); if (aiClearBtn) aiClearBtn.addEventListener('click', () => { $('ai-prompt').value = ''; $('ai-output').textContent = ''; $('ai-status').textContent = ''; });
+  const aiClearBtn = $('ai-clear'); if (aiClearBtn) aiClearBtn.addEventListener('click', () => { $('ai-prompt').value = ''; $('ai-output').textContent = ''; $('ai-status').textContent = ''; const c=$('ai-context'); if(c) c.value=''; });
 
   (async () => {
     await refresh();

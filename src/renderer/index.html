@@ -67,6 +67,7 @@
           <button id="poe-list-characters" type="button">读取角色列表</button>
           <button id="poe-logout" type="button">退出登录</button>
           <button id="poe-check-data" type="button">检查数据（只读，不显示 secret）</button>
+          <button id="poe-market" type="button">打开对应服务器网页市集（只读）</button>
         </div>
 
         <!-- 选择角色 → 自动选中 服务器 + League（不显示；仍保存/自动恢复）-->
@@ -126,8 +127,23 @@
           使用**用户中心 → 大模型 API 配置**的<strong>统一 API</strong>（通用 OpenAI 兼容）。**仅你点“发送”才发请求；不自动发送项目数据；key 不进渲染进程/日志/命令行**。
           未启用/未配置会返回诚实错误；**不是 pob 功能**。
         </p>
+        <label>流派（对话中选择；分析此流派的流派/装备/天赋）
+          <select id="ai-build-select">
+            <option value="">（不指定流派）</option>
+            <option>Gladiator</option><option>Duelist</option><option>Slayer</option><option>Champion</option><option>Juggernaut</option><option>Berserker</option><option>Chieftain</option><option>Marauder</option>
+            <option>Occultist</option><option>Elementalist</option><option>Necromancer</option><option>Summoner</option><option>Witch</option>
+            <option>Deadeye</option><option>Raider</option><option>Pathfinder</option><option>Ranger</option>
+            <option>Assassin</option><option>Saboteur</option><option>Trickster</option><option>Shadow</option>
+            <option>Hierophant</option><option>Guardian</option><option>Inquisitor</option><option>Templar</option><option>Ascendant</option><option>Scion</option>
+            <option>Lightning</option><option>Fire</option><option>Cold</option><option>Cyclone</option><option>Spectre</option><option>Totem</option><option>Mine</option><option>Trap</option><option>Minion</option><option>Spellslinger</option>
+            <option value="__custom__">自定义 / 其他</option>
+          </select></label>
+        <input id="ai-build-custom" type="text" placeholder="自定义流派（选“自定义/其他”时填）" />
         <label for="ai-prompt">你</label>
         <textarea id="ai-prompt" rows="4" placeholder="问点什么…"></textarea>
+        <label>附加上下文（可选：粘贴 `pob` 分析结果 / `poe` items+passives / `PobCapabilityCatalog`；**不要贴 secret/cookie**）
+          <textarea id="ai-context" rows="4"></textarea></label>
+        <label><input type="checkbox" id="ai-use-pob-context" /> 自动带上 `pob分析`/`#poe-out` 输出</label>
         <div class="row"><button id="ai-send" type="button">发送</button><button id="ai-clear" type="button">清空</button></div>
         <h3>回复</h3>
         <pre id="ai-output"></pre>
@@ -142,6 +158,8 @@
           本机无 `pob`/未 `pob bootstrap` 会诚实 `not-found`/`not-bootstrapped`。**真实 pob 引擎未在此验证。**
         </p>
         <button id="refresh" type="button">刷新 pob status</button>
+        <button id="pob-poe-ninja" type="button">打开 poe.ninja/zh-tw/poe1/builds（不爬榜）</button>
+        <input id="pob-poe-ninja-query" type="text" placeholder="可选流派关键词（不抓取，仅打开页面）" />
         <hr />
         <pre id="out">加载中…</pre>
       </section>

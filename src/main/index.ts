@@ -129,6 +129,26 @@ async function onReady(): Promise<void> {
   });
 
   // **不再装配重复 model provider**；大模型 API 统一走 feature/llm-config `llmStore` + `llm:*`。
+
+  // 安全最小增量：只读打开对应服务器市集 + poe.ninja（**不爬/不取价/不交易/不绕 Cloudflare**）
+  const { openExternalReadOnly } = await import('./openExternal.ts');
+  ipcMain.handle('poe:openMarket', async (_e, realm?: unknown): Promise<unknown> => {
+    const { marketBaseUrl } = await import('../core/poeLinks.ts');
+    const r = typeof realm === 'string' ? realm : (poeAuthStore?.getSession()?.realm ?? 'cn');
+    return openExternalReadOnly(marketBaseUrl(r));
+  });
+  ipcMain.handle('poeNinja:open', async (_e, input?: unknown): Promise<unknown> => {
+    const { poeNinjaBuildsUrl } = await import('../core/poeLinks.ts');
+    const o = (input && typeof input === 'object') ? (input as Record<string, unknown>) : {};
+    const url = poeNinjaBuildsUrl(typeof o.locale === 'string' ? o.locale : 'zh-tw', {
+      ...(typeof o.league === 'string' ? { league: o.league } : {}),
+      ...(typeof o.class === 'string' ? { class: o.class } : {}),
+      ...(typeof o.skill === 'string' ? { skill: o.skill } : {}),
+      ...(typeof o.search === 'string' ? { search: o.search } : {}),
+    });
+    return openExternalReadOnly(url);
+  });
+  ipcMain.handle('shell:openExternal', async (_e, url?: unknown): Promise<unknown> => openExternalReadOnly(url));
   // 已删除重复 model provider `AgentProvider*`/`agentProvider*` 源码+测试；`agent-provider:*` IPC 不再存在。
   createWindow();
   installApplicationMenu(() => mainWindow);
