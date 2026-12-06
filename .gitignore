@@ -29,3 +29,8 @@ PobTools/
 pob.exe
 pob2.exe
 dist-installer/
+
+# pob4agents upstream source (vendored locally for building `pob`; **不修改、不提交引擎二进制/未授权数据/PoE2**; GPL source separately)
+pob4agents-main/
+pob4agents-main*.zip
+pob4agents-main (*.zip

@@ -93,6 +93,21 @@
     if (sel === '__custom__') return value('ai-build-custom').trim();
     return sel.trim();
   }
+  // `pob4agents pob load` read-only 解析 PoB code/XML/URL -> `pob` JSON；不 `--apply`、不传 secret、不猜
+  async function pobParsePob() {
+    const src = ($('ai-prompt').value || value('ai-context')).trim();
+    const status = $('ai-status');
+    if (!src) { if (status) status.textContent = '请先粘贴 PoB share code / XML / @file / URL'; return; }
+    if (!window.agentPoe1?.pobLoad) { if (status) status.textContent = 'pobLoad bridge missing'; return; }
+    if (status) status.textContent = 'pob4agents `pob load` 解析中…';
+    try {
+      const r = await window.agentPoe1.pobLoad({ source: src });
+      const ctx = $('ai-context'); if (ctx) ctx.value = JSON.stringify(r, null, 2).slice(0, 200000);
+      const out = $('ai-output'); if (out) out.textContent = JSON.stringify(r, null, 2);
+      if (status) { status.textContent = r.ok ? 'pob4agents 已解析（read-only）；可点发送让 AI 对比' : ('pob load 失败: ' + JSON.stringify(r.error||r)); status.className='hint '+(r.ok?'ok':'bad'); }
+    } catch (e) { if (status) status.textContent = 'pob load 失败: ' + String(e); }
+  }
+
   async function aiSend() {
     const prompt = $('ai-prompt').value;
     const out = $('ai-output'); const status = $('ai-status');
@@ -265,6 +280,7 @@ ${ctx.slice(0, 12000)}` : '',
   const clearBtn = $('llm-clear-key'); if (clearBtn) clearBtn.addEventListener('click', clearLlmKey);
   const testBtn = $('llm-test'); if (testBtn) testBtn.addEventListener('click', testLlm);
   const aiSendBtn = $('ai-send'); if (aiSendBtn) aiSendBtn.addEventListener('click', aiSend);
+  const aiParsePobBtn = $('ai-parse-pob'); if (aiParsePobBtn) aiParsePobBtn.addEventListener('click', pobParsePob);
   const aiClearBtn = $('ai-clear'); if (aiClearBtn) aiClearBtn.addEventListener('click', () => { $('ai-prompt').value = ''; $('ai-output').textContent = ''; $('ai-status').textContent = ''; const c=$('ai-context'); if(c) c.value=''; });
 
   (async () => {

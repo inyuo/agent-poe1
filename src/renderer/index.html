@@ -144,6 +144,7 @@
         <label>附加上下文（可选：粘贴 `pob` 分析结果 / `poe` items+passives / `PobCapabilityCatalog`；**不要贴 secret/cookie**）
           <textarea id="ai-context" rows="4"></textarea></label>
         <label><input type="checkbox" id="ai-use-pob-context" /> 自动带上 `pob分析`/`#poe-out` 输出</label>
+        <div class="row"><button id="ai-parse-pob" type="button">用 `pob4agents pob load` 解析 PoB code（read-only）</button></div>
         <div class="row"><button id="ai-send" type="button">发送</button><button id="ai-clear" type="button">清空</button></div>
         <h3>回复</h3>
         <pre id="ai-output"></pre>
