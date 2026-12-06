@@ -68,9 +68,12 @@
 
         <hr />
         <div class="card">
-          <label>账号 <span class="hint">（可选；国服 `accountName`；不要贴 secret）</span><input id="poe-account" type="text" autocomplete="off" /></label>
-          <label>角色 <span class="hint">（或在下方选择）</span><input id="poe-character" type="text" autocomplete="off" /></label>
-          <label>League <input id="poe-league" type="text" autocomplete="off" /></label>
+          <!-- 登录后自动隐藏；未登录时可手动填（不含 secret）；已保存信息自动恢复 -->
+          <div id="poe-login-extra">
+            <label>账号 <span class="hint">（可选；国服 `accountName`；不要贴 secret）</span><input id="poe-account" type="text" autocomplete="off" /></label>
+            <label>角色 <span class="hint">（或在下方选择）</span><input id="poe-character" type="text" autocomplete="off" /></label>
+            <label>League <input id="poe-league" type="text" autocomplete="off" /></label>
+          </div>
           <div class="row">
             <button id="poe-list-characters" type="button">读取角色列表</button>
             <button id="poe-logout" type="button">退出登录</button>

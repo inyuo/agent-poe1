@@ -139,7 +139,7 @@
       catch (e) { if (el) el.textContent = JSON.stringify({ error: String(e) }, null, 2); }
     });
 
-    logout?.addEventListener('click', async () => { try { renderPoeStatus(await window.agentPoe1.poe.logout()); renderPoeOut({}); } catch (e) { renderPoeStatus({ error: { message: String(e) } }); } });
+    logout?.addEventListener('click', async () => { try { renderPoeStatus(await window.agentPoe1.poe.logout()); renderPoeOut({}); const extra = document.getElementById('poe-login-extra'); if (extra) extra.style.display = ''; } catch (e) { renderPoeStatus({ error: { message: String(e) } }); } });
     list?.addEventListener('click', async () => {
       try { const r = await window.agentPoe1.poe.listCharacters(); renderPoeOut(r); populateCharacterPickers(r); }
       catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); }
@@ -154,7 +154,14 @@
       catch (e) { renderPoeOut({ ok: false, error: { message: String(e) } }); }
     });
 
-    try { renderPoeStatus(await window.agentPoe1.poe.status()); } catch (e) { renderPoeStatus({ error: { message: String(e) } }); }
+    try {
+      const st = await window.agentPoe1.poe.status();
+      renderPoeStatus(st);
+      // 本地已登录（configured+hasSecret+safeStorage 解密）→ **不要求每次登录**；自动读取角色列表
+      if (isLoggedIn(st) && window.agentPoe1.poe.listCharacters) {
+        const r = await window.agentPoe1.poe.listCharacters(); renderPoeOut(r); populateCharacterPickers(r);
+      }
+    } catch (e) { renderPoeStatus({ error: { message: String(e) } }); }
   }
 
   function populateCharacterPickers(result) {
@@ -171,7 +178,23 @@
   }
 
   function value(id) { const el = document.getElementById(id); return el && 'value' in el ? String(el.value) : ''; }
-  function renderPoeStatus(obj) { const el = document.getElementById('poe-status'); if (el) el.textContent = JSON.stringify(obj, null, 2); const u = document.getElementById('user-center-poe-status'); if (u) u.textContent = JSON.stringify(obj, null, 2); }
+  function renderPoeStatus(obj) {
+    const el = document.getElementById('poe-status'); if (el) el.textContent = JSON.stringify(obj, null, 2);
+    const u = document.getElementById('user-center-poe-status'); if (u) u.textContent = JSON.stringify(obj, null, 2);
+    applyLoginVisibility(obj);
+  }
+  function isLoggedIn(st) { return !!(st && st.configured && st.hasSecret); }
+  function applyLoginVisibility(st) {
+    const logged = isLoggedIn(st);
+    const extra = document.getElementById('poe-login-extra'); if (extra) extra.style.display = logged ? 'none' : '';
+    // 已保存信息自动恢复（不显示 secret）
+    const sess = st && st.session ? st.session : null;
+    if (logged && sess) {
+      const a = document.getElementById('poe-account'); if (a && !a.value && sess.accountName) a.value = sess.accountName;
+      const c = document.getElementById('poe-character'); if (c && !c.value && sess.characterName) c.value = sess.characterName;
+      const l = document.getElementById('poe-league'); if (l && !l.value && sess.league) l.value = sess.league;
+    }
+  }
   function renderPoeOut(obj) { const el = document.getElementById('poe-out'); if (el) el.textContent = JSON.stringify(obj, null, 2); }
 
   // ---- bindings ----
