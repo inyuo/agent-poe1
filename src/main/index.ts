@@ -156,6 +156,13 @@ function isExecutableSync(p: string): boolean {
   try { accessSync(p, constants.X_OK); return true; } catch { return false; }
 }
 
+function isPobCliExecutable(p: string): boolean {
+  const base = p.replace(/^.*[\/]/, '').toLowerCase();
+  // **不把 `Path of Building.exe` 当 `pob`**；`pob4agents` `pob`/`pob.exe`/`pob-zh`...
+  if (/path of building/i.test(base)) return false;
+  return base === 'pob' || base === 'pob.exe' || base === 'pob-zh' || base === 'pob-zh.exe';
+}
+
 function rebuildPobSidecar(): void {
   // 发现 pob sidecar：**用户配置 `pobPath`** → `POB_EXE` → bundled → `PATH` → known；目录不当可执行；`POB_EXE`/`pobPath` 不转发给 `pob` 子进程。
   const saved = pobPathStore?.get() ?? '';
@@ -175,10 +182,10 @@ function rebuildPobSidecar(): void {
     const sep = platform === 'win32' ? '\\' : '/';
     const base = saved.replace(/[\\/]+$/, '');
     for (const cand of [base, ...names.map((n) => base + sep + n)]) {
-      if (isFileSync(cand) && isExecutableSync(cand)) { sidecar = newPobSidecar(cand); return; }
+      if (isFileSync(cand) && isExecutableSync(cand) && isPobCliExecutable(cand)) { sidecar = newPobSidecar(cand); return; }
     }
   }
-  if (found.ok && found.path) { sidecar = newPobSidecar(found.path); return; }
+  if (found.ok && found.path && isPobCliExecutable(found.path)) { sidecar = newPobSidecar(found.path); return; }
   sidecar = null;
 }
 

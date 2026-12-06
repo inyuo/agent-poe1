@@ -8,7 +8,7 @@ export type LlmApiStyle = (typeof LLM_API_STYLES)[number];
 
 /** 非敏感配置（**不含 apiKey**）。 */
 export interface LlmConfig {
-  /** 是否启用（默认 false；**pob/PoE 功能不调用 LLM**；`llm:test` 仅用户主动触发最小 ping；不自动发数据；大模型 API 配置统一 `feature/llm-config`，不再有第二个 model provider）。 */
+  /** 是否启用（默认 true；**pob/PoE 功能不调用 LLM**；`llm:test`/`llm:call` 仅用户主动；不自动发数据）。 */
   enabled: boolean;
   /** 通用 OpenAI 兼容 API base URL，如 https://api.openai.com/v1、http://127.0.0.1:11434/v1。 */
   baseUrl: string;
@@ -40,7 +40,7 @@ export interface LlmTestResult {
 }
 
 export const DEFAULT_LLM_CONFIG: LlmConfig = Object.freeze({
-  enabled: false,
+  enabled: true,
   baseUrl: 'https://api.openai.com/v1',
   model: 'gpt-4o-mini',
   apiStyle: 'openai-compatible',
@@ -77,7 +77,7 @@ export function normalizeLlmConfig(input: unknown): LlmConfig {
   const baseUrlRaw = typeof src.baseUrl === 'string' ? src.baseUrl.trim() : '';
   const modelRaw = typeof src.model === 'string' ? src.model.trim() : '';
   return {
-    enabled: src.enabled === true,
+    enabled: src.enabled === undefined ? DEFAULT_LLM_CONFIG.enabled : src.enabled === true,
     baseUrl: validateLlmBaseUrl(baseUrlRaw) ? baseUrlRaw.replace(/\/+$/, '') || DEFAULT_LLM_CONFIG.baseUrl : DEFAULT_LLM_CONFIG.baseUrl,
     model: modelRaw !== '' ? modelRaw.slice(0, MAX_MODEL) : DEFAULT_LLM_CONFIG.model,
     apiStyle: normalizeApiStyle(src.apiStyle),

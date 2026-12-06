@@ -39,9 +39,10 @@
   // ---- 用户中心：feature/llm-config 统一大模型 API ----
   async function loadLlmConfig() {
     if (!window.agentPoe1 || !window.agentPoe1.llmGetConfig) { setLlmStatus('bridge missing', false); return; }
+    const ls=$('llm-status'); if(ls && (ls.textContent==='加载中…')) ls.textContent='读取配置…';
     try {
       const cfg = await window.agentPoe1.llmGetConfig();
-      $('llm-enabled').checked = !!cfg.enabled;
+      $('llm-enabled').checked = cfg.enabled == null ? true : !!cfg.enabled;
       $('llm-base-url').value = cfg.baseUrl || '';
       $('llm-model').value = cfg.model || '';
       $('llm-api-key').value = ''; // 不回填 key

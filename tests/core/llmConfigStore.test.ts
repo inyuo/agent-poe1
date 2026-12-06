@@ -36,10 +36,10 @@ function fakeSecretBox(available = true): SecretBox {
 
 const DIR = 'C:\\fake\\appdata\\agent-poe1\\llm';
 
-test('defaults: disabled, no key, public view has no secret', () => {
+test('defaults: enabled, no key, public view has no secret', () => {
   const s = new LlmConfigStore(DIR, fakeSecretBox(), memFs());
   const pub = s.getPublicConfig();
-  assert.equal(pub.enabled, false);
+  assert.equal(pub.enabled, true);
   assert.equal(pub.hasApiKey, false);
   assert.equal(pub.secureStorageAvailable, true);
   assert.equal(s.getApiKey(), undefined);
@@ -123,7 +123,7 @@ test('corrupt files do not throw; fall back to defaults / no key', () => {
   fs.writeFile(`${DIR}\\apikey.enc`, new Uint8Array([1, 2, 3]));
   const s = new LlmConfigStore(DIR, fakeSecretBox(true), fs);
   const pub = s.getPublicConfig();
-  assert.equal(pub.enabled, false);
+  assert.equal(pub.enabled, true);
   assert.equal(s.getApiKey(), undefined); // decrypt 抛错被吞
 });
 

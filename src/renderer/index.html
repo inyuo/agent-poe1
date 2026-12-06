@@ -91,15 +91,9 @@
 
         <fieldset id="llm-config">
           <legend>大模型 API 配置（feature/llm-config · 通用 OpenAI 兼容 · 可选，默认关闭）</legend>
-          <p class="hint">
-            **pob/PoE 功能不调用大模型、不自动发数据**；**大模型 API 配置统一于此，不再有第二个 model provider 面板**。
-            任何 OpenAI 兼容端点：<code>POST {base}/chat/completions</code> + <code>Authorization: Bearer &lt;key&gt;</code>，如
-            OpenAI / DeepSeek / Moonshot / Qwen / 智谱 / OpenRouter / SiliconFlow / Ollama / LM Studio / vLLM…。
-            API Key <strong>仅本机加密存储（Electron safeStorage）</strong>，不进日志/命令行/渲染进程，<strong>不回显</strong>；安全存储不可用时仅本会话内存、不落明文。
-            点“测试连接”仅发送最小 <code>ping</code>，不发送任何项目数据。
-          </p>
 
-          <label for="llm-enabled"><input type="checkbox" id="llm-enabled" /> 启用大模型 API</label>
+
+          <label for="llm-enabled"><input type="checkbox" id="llm-enabled" checked /> 启用大模型 API</label>
 
           <label for="llm-base-url">Base URL <span class="hint">（http/https，不含账号密码；如 https://api.openai.com/v1 或 http://127.0.0.1:11434/v1）</span></label>
           <input type="url" id="llm-base-url" placeholder="https://api.openai.com/v1" />

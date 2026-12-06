@@ -13,8 +13,8 @@ import {
   toPublicLlmConfig,
 } from '../../src/core/llmConfig.ts';
 
-test('DEFAULT_LLM_CONFIG: disabled, OpenAI-compatible, no secret inside', () => {
-  assert.equal(DEFAULT_LLM_CONFIG.enabled, false);
+test('DEFAULT_LLM_CONFIG: enabled, OpenAI-compatible, no secret inside', () => {
+  assert.equal(DEFAULT_LLM_CONFIG.enabled, true);
   assert.equal(DEFAULT_LLM_CONFIG.apiStyle, 'openai-compatible');
   assert.ok(DEFAULT_LLM_CONFIG.baseUrl.startsWith('https://'));
   assert.ok(!('apiKey' in DEFAULT_LLM_CONFIG));
