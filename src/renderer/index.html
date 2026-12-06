@@ -48,61 +48,45 @@
     </nav>
 
     <main>
-      <!-- ============ 登录 ============ -->
-      <section id="login">
-        <h2>登录</h2>
-        <p class="hint">
-          国服（<code>realm=cn</code>）支持<strong>内嵌浏览器登录</strong>：打开国服登录页，登录成功后 best-effort 获取 PoE CN cookie，
-          <strong>仅本机 <code>safeStorage</code> 加密保存、不回显、不进日志/命令行/<code>pob</code></strong>。**本环境无法核实“易刷”具体实现 +
-          真实国服登录页 + 真实登录态 cookie 名 + 真机登录成功；不绕 Cloudflare；不爬榜；不伪装成功**。保留**手动粘贴 session cookie** 兜底。
-        </p>
+      <!-- ============ 用户中心（登录 + 账号 + 统一 api 配置） ============ -->
+      <section id="user-center" class="active">
+        <h2>用户中心</h2>
 
-        <div class="card">
+        <!-- 登录（国服内嵌；登录成功后隐藏；本地保存不用每次登录） -->
+        <div class="card" id="poe-login-card">
           <h3>国服内嵌浏览器登录</h3>
-          <label for="poe-login-url">登录页 URL <span class="hint">（默认 https://poe.game.qq.com/login；可能变化/不可验证；可改）</span></label>
+          <p class="hint">
+            国服（<code>realm=cn</code>）内嵌浏览器登录；登录成功后 best-effort 获取 `POESESSID`，**本机 safeStorage 加密、不回显、不进日志/命令行/pob**；不绕 Cloudflare；不声称成功。
+          </p>
+          <label for="poe-login-url">登录页 URL <span class="hint">（默认 https://poe.game.qq.com/login；可改）</span></label>
           <input id="poe-login-url" type="url" value="https://poe.game.qq.com/login" />
-          <div class="row">
-            <button id="poe-open-cn-login" type="button">国服内嵌浏览器登录（获取 cookie）</button>
-          </div>
+          <div class="row"><button id="poe-open-cn-login" type="button">国服内嵌浏览器登录（获取 cookie）</button></div>
         </div>
 
-        <hr />
-        <div class="card">
-          <!-- 登录后自动隐藏；未登录时可手动填（不含 secret）；已保存信息自动恢复 -->
-          <div id="poe-login-extra">
-            <label>账号 <span class="hint">（可选；国服 `accountName`；不要贴 secret）</span><input id="poe-account" type="text" autocomplete="off" /></label>
-            <label>角色 <span class="hint">（或在下方选择）</span><input id="poe-character" type="text" autocomplete="off" /></label>
-            <label>League <input id="poe-league" type="text" autocomplete="off" /></label>
-          </div>
-          <div class="row">
-            <button id="poe-list-characters" type="button">读取角色列表</button>
-            <button id="poe-logout" type="button">退出登录</button>
-          </div>
+        <div class="row">
+          <button id="poe-list-characters" type="button">读取角色列表</button>
+          <button id="poe-logout" type="button">退出登录</button>
+          <button id="poe-check-data" type="button">检查数据（只读，不显示 secret）</button>
         </div>
+
+        <!-- 选择角色 → 自动选中 服务器 + League（不显示；仍保存/自动恢复）-->
         <fieldset id="poe-picker">
-          <legend>选择服务器 / League / 角色 → 读取装备/天赋</legend>
-          <label>服务器 <select id="poe-api-realm">
-            <option value="pc" selected>PC</option><option value="xbox">Xbox</option><option value="sony">PlayStation</option><option value="cn">国服 CN</option>
-          </select></label>
-          <label>League <select id="poe-league-select"><option value="">（先读取角色列表）</option></select></label>
+          <legend>选择角色 → 读取装备/天赋</legend>
           <label>角色 <select id="poe-character-select"><option value="">（先读取角色列表）</option></select></label>
+          <!-- 服务器 + League 不显示；选角色自动选中 + 保存；用 hidden 传给 poe:getRawCharacter -->
+          <select id="poe-api-realm" hidden aria-hidden="true"><option value="pc" selected>PC</option><option value="xbox">Xbox</option><option value="sony">PlayStation</option><option value="cn">国服 CN</option></select>
+          <select id="poe-league-select" hidden aria-hidden="true"><option value="">（选择 League）</option></select>
+          <input type="hidden" id="poe-league" value="" />
+          <input type="hidden" id="poe-character" value="" />
           <p id="poe-picker-hint" class="hint"></p>
           <div class="row"><button id="poe-get-raw-character" type="button">读取装备/天赋（get-items + get-passive-skills）</button></div>
         </fieldset>
-        <div class="row"><button id="poe-check-data" type="button">检查数据（只读，不显示 secret）</button></div>
+
         <pre id="poe-status">登录状态加载中…</pre>
         <pre id="poe-check" class="hint"></pre>
         <pre id="poe-out"></pre>
-      </section>
 
-      <!-- ============ 用户中心（包含 api 配置） ============ -->
-      <section id="user-center" class="active">
-        <h2>用户中心</h2>
-        <p class="hint">账号状态见「登录」；<strong>大模型 API 配置统一放在这里</strong>。</p>
-        <div class="card" id="profile">
-          <strong>账号</strong>
-          <pre id="user-center-poe-status" class="hint">见「登录」页登录状态。</pre>
-        </div>
+        <hr />
 
         <fieldset id="llm-config">
           <legend>大模型 API 配置（feature/llm-config · 通用 OpenAI 兼容 · 可选，默认关闭）</legend>
@@ -132,6 +116,7 @@
           </div>
           <p id="llm-status" class="hint">加载中…</p>
         </fieldset>
+
       </section>
 
       <!-- ============ ai对话 ============ -->

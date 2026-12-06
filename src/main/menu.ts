@@ -21,7 +21,7 @@ export function installApplicationMenu(getWindow: () => BrowserWindow | null): v
     {
       label: '菜单',
       submenu: [
-        { label: '登录', click: () => focusSection(getWindow(), 'login') },
+        { label: '登录', click: () => focusSection(getWindow(), 'user-center') }, // 登录已迁移到用户中心
         { label: '用户中心', click: () => focusSection(getWindow(), 'user-center') },
         { label: 'ai对话', click: () => focusSection(getWindow(), 'ai-chat') },
         { label: 'pob分析', click: () => focusSection(getWindow(), 'pob-analysis') },
