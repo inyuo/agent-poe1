@@ -19,6 +19,20 @@ export function registerPoeIpc(opts: RegisterPoeIpcOptions): void {
   ipc.handle('poe:login', async (_e, input?: unknown): Promise<PoeAuthStatus> => store.login(sanitizePoeLogin(input)));
   ipc.handle('poe:logout', async (): Promise<PoeAuthStatus> => { store.logout(); return store.status(); });
   ipc.handle('poe:status', async (): Promise<PoeAuthStatus> => store.status());
+  ipc.handle('poe:checkData', async (): Promise<unknown> => {
+    const st = store.status();
+    const secret = store.getSessionSecret(); // main-only；不回传值
+    return {
+      ...st,
+      hasSecret: st.hasSecret,                 // secret 文件是否存在
+      secretDecryptable: secret != null,       // 能否用 safeStorage 解密（**不返回内容**）
+      secretLength: secret ? secret.length : 0, // 长度（非内容）
+      hasSession: st.configured,
+      realm: st.session?.realm ?? null,
+      authKind: st.session?.authKind ?? null,
+      note: '只读诊断；不含 secret/cookie；不证明真实国服 CN API 可用（未联网 smoke）',
+    };
+  });
   ipc.handle('poe:listCharacters', async (): Promise<PoeApiResult<unknown>> => apiClient.getCharacters(store.getSessionSecret(), targetFromStore(store)));
   ipc.handle('poe:getRawCharacter', async (_e, input?: unknown): Promise<PoeApiResult<PoeRawCharacter>> => {
     const o = isRecord(input) ? input : {};

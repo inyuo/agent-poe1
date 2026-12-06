@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('agentPoe1', {
     login: (input) => ipcRenderer.invoke('poe:login', sanitizePoeLogin(input)),
     logout: () => ipcRenderer.invoke('poe:logout'),
     status: () => ipcRenderer.invoke('poe:status'),
+    checkData: () => ipcRenderer.invoke('poe:checkData'), // 只读诊断；不含 secret
     listCharacters: () => ipcRenderer.invoke('poe:listCharacters'),
     getRawCharacter: (input) => ipcRenderer.invoke('poe:getRawCharacter', sanitizePoeRawCharacter(input)),
     openCnLogin: (input) => ipcRenderer.invoke('poe:openCnLogin', sanitizePoeOpenCnLogin(input)), // 内嵌国服登录；不回传 cookie

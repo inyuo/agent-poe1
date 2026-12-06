@@ -133,7 +133,13 @@
     const raw = document.getElementById('poe-get-raw-character');
     const secretInput = document.getElementById('poe-session-secret');
     const cnBtn = document.getElementById('poe-open-cn-login');
+    const checkBtn = document.getElementById('poe-check-data');
     if (cnBtn) cnBtn.addEventListener('click', openCnLogin);
+    if (checkBtn) checkBtn.addEventListener('click', async () => {
+      const el = document.getElementById('poe-check');
+      try { const r = window.agentPoe1?.poe?.checkData ? await window.agentPoe1.poe.checkData() : { error: 'bridge missing' }; if (el) el.textContent = JSON.stringify(r, null, 2); }
+      catch (e) { if (el) el.textContent = JSON.stringify({ error: String(e) }, null, 2); }
+    });
 
     form?.addEventListener('submit', async (event) => {
       event.preventDefault();
