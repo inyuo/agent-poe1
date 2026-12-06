@@ -15,18 +15,22 @@ export interface CookieLike {
 /** 国服（CN）+ 通用 PoE 会话 cookie 名候选（小写比较；**不假设一定存在**）。 */
 export const POE_CN_SESSION_COOKIE_NAMES: readonly string[] = [
   // **仅 PoE 专用会话名**；不含 QQ/Tencent 通用 `skey`/`tgp_session`/`sessid`（登录前可能已存在，误判会导致闪关）
+  'POESESSID', // **易刷国服 session cookie 名**
+  'poesessid',
   'POE_CN_SESSID',
   'POE_CN_COOKIE',
-  'POESESSID',
-  'poesessid',
   'POE_SESSID',
 ];
 
 /** 国服 PoE 域名后缀候选。 */
 export const POE_CN_COOKIE_DOMAINS: readonly string[] = [
-  // **仅 PoE CN 域**；不含 `.qq.com`/`game.qq.com`（QQ 通用登录态不是 PoE 会话）
+  // **仅 PoE CN 域**；**易刷 `POESESSID` 设在 `.game.qq.com`**；不含 `.qq.com` 通用 QQ 登录域
   'poe.game.qq.com',
   '.poe.game.qq.com',
+  'game.qq.com',
+  '.game.qq.com',
+  'poeexp.game.qq.com',
+  '.poeexp.game.qq.com',
   'pathofexile.com.cn',
   '.pathofexile.com.cn',
 ];

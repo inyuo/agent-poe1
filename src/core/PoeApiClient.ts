@@ -87,8 +87,14 @@ function characterWindowUrl(target: PoeApiTarget, endpoint: 'get-characters' | '
 }
 
 async function requestJson(fetchImpl: PoeFetch, url: string, sessionSecret: string | undefined): Promise<PoeApiResult<unknown>> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (sessionSecret && sessionSecret.trim()) headers.Cookie = cookieHeader(sessionSecret);
+  // **参考易刷（exilence-next）`getPoeHeaders`**：`X-Requested-With: XMLHttpRequest` + **`POESESSID` header**；
+  // 同时保留 `Cookie`（superset；不削弱安全）。`POESESSID` 从单值/`POESESSID=v;...`/`POE_CN_*` 中提取。
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+  const sessid = extractPoeSessid(sessionSecret);
+  if (sessid) {
+    headers.POESESSID = sessid;       // 易刷用 `POESESSID` header
+    headers.Cookie = cookieHeader(sessionSecret ?? ''); // 兼容 Cookie header
+  }
 
   let response: PoeHttpResponse;
   try {
@@ -128,4 +134,24 @@ async function httpError(response: PoeHttpResponse): Promise<PoeApiResult<unknow
 function cookieHeader(sessionSecret: string): string {
   const trimmed = sessionSecret.trim();
   return trimmed.includes('=') ? trimmed : `POESESSID=${trimmed}`;
+}
+
+
+/** 提取 `POESESSID` 值（易刷 `POESESSID=v` / `e.split("POESESSID=")[1].split(";")[0]` / 单值）。**不回显**。 */
+export function extractPoeSessid(sessionSecret: string | undefined): string | undefined {
+  if (!sessionSecret) return undefined;
+  const t = sessionSecret.trim();
+  if (t === '') return undefined;
+  // `POESESSID=value; ...`
+  const m = /(?:^|;|\s)POESESSID=([^;\s]+)/i.exec(t);
+  if (m && m[1]) return m[1];
+  // 仅 `POESESSID=value`
+  if (/^POESESSID=/i.test(t)) return t.slice(t.indexOf('=') + 1).split(';')[0].trim() || undefined;
+  // 国服 `POE_CN_SESSID=value` / `POE_CN_COOKIE=value`
+  const cn = /(?:^|;|\s)(?:POE_CN_SESSID|POE_CN_COOKIE|POE_SESSID)=([^;\s]+)/i.exec(t);
+  if (cn && cn[1]) return cn[1];
+  // 含 `=` 的整串但无 POESESSID → 不猜；返回 undefined 让 Cookie header 兜底
+  if (t.includes('=')) return undefined;
+  // 裸 value
+  return t;
 }

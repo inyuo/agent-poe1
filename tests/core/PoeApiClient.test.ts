@@ -62,3 +62,20 @@ test('auth/rate-limit/cloudflare/invalid-json are honest and do not leak respons
   assert.match(await run(403, 'cloudflare challenge secret'), /cloudflare/);
   assert.doesNotMatch(await run(403, 'cloudflare challenge secret'), /secret/);
 });
+
+test('参考易刷 getPoeHeaders：X-Requested-With + POESESSID header + Cookie；extractPoeSessid', async () => {
+  const calls: Array<{ url: string; init?: { headers?: Record<string, string> } }> = [];
+  const fetchImpl = async (url: string, init?: { headers?: Record<string, string> }) => { calls.push({ url, init }); return { ok: true, status: 200, json: async () => [], text: async () => '' }; };
+  const { PoeApiClient, extractPoeSessid } = await import('../../src/core/PoeApiClient.ts');
+  const c = new PoeApiClient(fetchImpl);
+  await c.getCharacters('POESESSID=abc123; lang=zh', { realm: 'cn' });
+  const h = calls[0].init?.headers ?? {};
+  assert.equal(h['X-Requested-With'], 'XMLHttpRequest');
+  assert.equal(h.POESESSID, 'abc123');
+  assert.ok(String(h.Cookie).includes('POESESSID=abc123'));
+  assert.ok(calls[0].url.startsWith('https://poe.game.qq.com/character-window/get-characters'));
+  assert.ok(!calls[0].url.includes('accountName=')); // 易刷不需要 accountName
+  assert.equal(extractPoeSessid('abc123'), 'abc123');
+  assert.equal(extractPoeSessid('POESESSID=abc123; x=1'), 'abc123');
+  assert.equal(extractPoeSessid('POE_CN_SESSID=zz'), 'zz');
+});
