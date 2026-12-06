@@ -69,23 +69,28 @@ export async function openPoeCnLoginWindow(opts: OpenPoeCnLoginOptions): Promise
       resolve(r);
     };
 
+    // **不在首次出现 `POESESSID` 就 `finish`**：国服可能先设匿名 `POESESSID`；保持监听，**每次 `POESESSID` 变化重新 `safeStorage` 更新**；`ok=true` 仅本地已存，不代表 PoE 验证登录成功。
+    let lastSecretSeen = '';
     const tryCapture = async (): Promise<void> => {
       if (done) return;
       try {
         const cookies = await ses.cookies.get({});
         const hit = extractPoeCnCookie(cookies, cookieDomains, sessionNames);
         if (!hit) return;
+        if (hit.cookieString === lastSecretSeen) return; // 去重；变化才更新
+        lastSecretSeen = hit.cookieString;
         const status = opts.store.login({
           realm: 'cn',
           authKind: 'cookie',
-          sessionSecret: hit.cookieString, // 优先整串 Cookie header（可作 POE_CN_COOKIE）；仅本机 safeStorage；不进 renderer/日志/`pob`
+          sessionSecret: hit.cookieString, // 仅本机 safeStorage；不进 renderer/日志/`pob`
           ...(opts.accountName ? { accountName: opts.accountName } : {}),
           ...(opts.characterName ? { characterName: opts.characterName } : {}),
           ...(opts.league ? { league: opts.league } : {}),
         });
-        finish({ ok: true, message: '已获取国服登录 cookie 并本机加密保存（不回显）', hasSecret: status.hasSecret, sessionName: hit.sessionName, status }, false);
+        opts.onStatus?.(`已更新本地国服登录态（${hit.sessionName}；不回显；请在真实登录后再 poe:listCharacters 验证）`);
+        void status;
       } catch (e) {
-        finish({ ok: false, message: `保存国服登录态失败：${e instanceof Error ? e.message : String(e)}（窗口保留；可重试或手动粘贴 cookie；不声称成功）`, hasSecret: false }); // 不关窗
+        opts.onStatus?.(`保存国服登录态失败：${e instanceof Error ? e.message : String(e)}（不关窗；不声称成功）`); // 不 `finish` 关窗
       }
     };
 
@@ -96,7 +101,8 @@ export async function openPoeCnLoginWindow(opts: OpenPoeCnLoginOptions): Promise
     win.webContents.on('did-finish-load', scan);
     win.webContents.on('did-navigate', scan);
     win.webContents.on('did-redirect-navigation', scan);
-    win.on('closed', () => finish({ ok: false, message: '登录窗口已关闭（未获取到国服 cookie；可手动粘贴 session cookie 登录）', hasSecret: opts.store.status().hasSecret }));
+    // 用户关窗后 finish；`ok` 仅表示“本地已存 secret”，**不代表 PoE 已验证登录成功**；真实用 `poe:listCharacters`.
+    win.on('closed', () => finish({ ok: opts.store.status().hasSecret, message: opts.store.status().hasSecret ? '窗口已关闭；本地已存国服 cookie（不回显；不代表 PoE 已验证登录，用 poe:listCharacters 复核）' : '登录窗口已关闭（未获取到国服 cookie；可手动粘贴 session cookie 登录）', hasSecret: opts.store.status().hasSecret }));
 
     timer = setTimeout(() => finish({ ok: false, message: '登录超时（未获取到国服 cookie；可手动粘贴登录）', hasSecret: opts.store.status().hasSecret }), timeoutMs);
 
