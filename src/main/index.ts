@@ -8,6 +8,7 @@ import { pobRuntimeDirFor } from '../core/runtimeDirs.ts';
 import type { Platform } from '../core/types.ts';
 import { NodeProcessRunner } from './nodeProcessRunner.ts';
 import { registerPobIpc } from './ipc.ts';
+import { PobPathStore } from './pobPathStore.ts';
 import { registerLlmIpc } from './llmIpc.ts';
 import { createLlmConfigStore } from './llmConfigStore.ts';
 import type { LlmConfigStore } from '../core/llmConfigStore.ts';
@@ -29,6 +30,7 @@ let sidecar: PobSidecar | null = null;
 let pobRuntimeDir = '';
 let llmStore: LlmConfigStore | null = null;
 let poeAuthStore: PoeAuthStore | null = null;
+let pobPathStore: PobPathStore | null = null;
 
 // ---- 单实例 ----
 const gotLock = app.requestSingleInstanceLock();
@@ -68,34 +70,24 @@ async function onReady(): Promise<void> {
   const appData = app.getPath('appData');
   pobRuntimeDir = pobRuntimeDirFor(appData, APP_NAME, platform);
 
-  // 发现 pob sidecar：POB_EXE 显式路径优先；目录不当可执行；POB_EXE 不转发给 pob 子进程。
-  const found = resolvePobCliFromApp({
-    env: process.env,
-    platform,
-    appPath: app.getAppPath(),
-    resourcesPath: process.resourcesPath,
-    home: process.env.HOME,
-    exists: (p) => existsSync(p),
-    isFile: isFileSync,
-    isExecutable: isExecutableSync,
-  });
+  // per-user `pob` 安装目录 / `pob.exe` 用户配置；本地保存；不传 `pob` 子进程；不写安装目录/仓库
+  pobPathStore = new PobPathStore(join(app.getPath('userData'), 'pob-path.json'));
 
-  if (found.ok && found.path) {
-    sidecar = new PobSidecar({
-      exePath: found.path,
-      runner: new NodeProcessRunner(),
-      env: process.env as Record<string, string>,
-      runtimeDir: pobRuntimeDir,
-      platform,
-      stopDaemon: () => stopPobDaemon(pobRuntimeDir),
-      // 子项目 1：不注入任何 PoE 凭证；secrets 为空。safeStorage 预留。
-    });
-  }
+  rebuildPobSidecar();
 
   // safeStorage 探测（不存凭证；LLM key 用 safeStorage 加密落盘，见 llmConfigStore）
   void appSafeStorage.isEncryptionAvailable();
 
   registerPobIpc(() => sidecar);
+
+  // 用户配置 `pob` 安装目录 / `pob.exe`（`pob:setPath`/`pob:clearPath`/`pob:getPath`；输入校验；重新发现 + 重建 PobSidecar）
+  ipcMain.handle('pob:setPath', async (_e, p?: unknown): Promise<unknown> => {
+    const v = pobPathStore!.set(p);
+    rebuildPobSidecar();
+    return { ok: true, pobPath: v, configured: !!sidecar, exePath: sidecar?.exePath ?? null };
+  });
+  ipcMain.handle('pob:clearPath', async (): Promise<unknown> => { pobPathStore!.clear(); rebuildPobSidecar(); return { ok: true, pobPath: '' }; });
+  ipcMain.handle('pob:getPath', async (): Promise<unknown> => ({ pobPath: pobPathStore!.get(), exePath: sidecar?.exePath ?? null, configured: !!sidecar }));
 
   // 通用大模型 API 配置（可选，默认关闭；key 仅 main 持有 + safeStorage 加密；不进 renderer/日志/命令行）
   llmStore = createLlmConfigStore(app.getPath('userData'));
@@ -162,6 +154,44 @@ function isExecutableSync(p: string): boolean {
   if (!isFileSync(p)) return false;
   if (platform === 'win32') return /\.(exe|cmd|bat|com)$/i.test(p) || p.toLowerCase().endsWith('pob');
   try { accessSync(p, constants.X_OK); return true; } catch { return false; }
+}
+
+function rebuildPobSidecar(): void {
+  // 发现 pob sidecar：**用户配置 `pobPath`** → `POB_EXE` → bundled → `PATH` → known；目录不当可执行；`POB_EXE`/`pobPath` 不转发给 `pob` 子进程。
+  const saved = pobPathStore?.get() ?? '';
+  const found = resolvePobCliFromApp({
+    env: { ...process.env, POB_EXE: saved || process.env.POB_EXE }, // 仅发现用；PobSidecar.buildPobEnv 不传 POB_EXE 给 pob
+    platform,
+    appPath: app.getAppPath(),
+    resourcesPath: process.resourcesPath,
+    home: process.env.HOME,
+    exists: (p) => existsSync(p),
+    isFile: isFileSync,
+    isExecutable: isExecutableSync,
+  });
+  // 用户目录额外 knownLocation（saved 目录/pob.exe）
+  if (!found.ok && saved) {
+    const names = platform === 'win32' ? ['pob.exe', 'pob'] : ['pob'];
+    const sep = platform === 'win32' ? '\\' : '/';
+    const base = saved.replace(/[\\/]+$/, '');
+    for (const cand of [base, ...names.map((n) => base + sep + n)]) {
+      if (isFileSync(cand) && isExecutableSync(cand)) { sidecar = newPobSidecar(cand); return; }
+    }
+  }
+  if (found.ok && found.path) { sidecar = newPobSidecar(found.path); return; }
+  sidecar = null;
+}
+
+function newPobSidecar(exePath: string): PobSidecar {
+  return new PobSidecar({
+    exePath,
+    runner: new NodeProcessRunner(),
+    env: process.env as Record<string, string>,
+    runtimeDir: pobRuntimeDir,
+    platform,
+    stopDaemon: () => stopPobDaemon(pobRuntimeDir),
+    // 子项目 1：不注入任何 PoE 凭证；secrets 为空。safeStorage 预留。
+  });
 }
 
 function createWindow(): void {

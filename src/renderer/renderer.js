@@ -252,6 +252,12 @@ ${ctx.slice(0, 12000)}` : '',
 
   // ---- bindings ----
   const refreshBtn = $('refresh'); if (refreshBtn) refreshBtn.addEventListener('click', refresh);
+  // pob 安装目录用户配置
+  const pobPathSave = $('pob-path-save'); const pobPathClear = $('pob-path-clear');
+  async function refreshPobPath() { try { const r = await window.agentPoe1?.pobGetPath?.(); const st=$('pob-path-status'); if(st) st.textContent=JSON.stringify(r,null,2); const inp=$('pob-path'); if(inp && r && r.pobPath && !inp.value) inp.value=r.pobPath; } catch {} }
+  if (pobPathSave) pobPathSave.addEventListener('click', async () => { try { const r = await window.agentPoe1?.pobSetPath?.(value('pob-path')); const st=$('pob-path-status'); if(st) st.textContent=JSON.stringify(r,null,2); await refresh(); } catch (e) { render({ok:false,error:{message:String(e)}}); } });
+  if (pobPathClear) pobPathClear.addEventListener('click', async () => { try { await window.agentPoe1?.pobClearPath?.(); const inp=$('pob-path'); if(inp) inp.value=''; await refreshPobPath(); await refresh(); } catch {} });
+  refreshPobPath();
   const poeNinjaBtn = $('pob-poe-ninja'); if (poeNinjaBtn) poeNinjaBtn.addEventListener('click', async () => {
     try { await window.agentPoe1?.poe?.openPoeNinja?.({ locale: 'zh-tw', league: value('poe-league-select')||value('poe-league'), search: value('pob-poe-ninja-query') }); } catch { /* ignore */ }
   });

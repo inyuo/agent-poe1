@@ -18,6 +18,9 @@ contextBridge.exposeInMainWorld('agentPoe1', {
   connection: () => ipcRenderer.invoke('pob:connection'),
   capabilities: () => ipcRenderer.invoke('pob:capabilities'),
   execute: (req) => ipcRenderer.invoke('pob:execute', sanitizeExecute(req)), // main 端 PobExecutePolicy 收口；非任意 spawn
+  pobSetPath: (p) => ipcRenderer.invoke('pob:setPath', typeof p === 'string' ? p : undefined), // 用户配置 pob 安装目录/pob.exe；仅发现；不传 pob 子进程
+  pobClearPath: () => ipcRenderer.invoke('pob:clearPath'),
+  pobGetPath: () => ipcRenderer.invoke('pob:getPath'),
   poe: {
     login: (input) => ipcRenderer.invoke('poe:login', sanitizePoeLogin(input)),
     logout: () => ipcRenderer.invoke('poe:logout'),
