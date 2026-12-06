@@ -37,7 +37,6 @@
   <body>
     <header>
       <h1>POE1 Agent</h1>
-      <p>Windows 桌面壳 · 驱动无头 PathOfBuilding <code>pob</code> · <strong>登录 / 用户中心 / ai对话 / pob分析</strong>。</p>
     </header>
 
     <!-- 一个菜单，按功能拆分 -->
@@ -68,20 +67,15 @@
         </div>
 
         <hr />
-        <h3>手动登录 / 兜底</h3>
-        <form id="login-form">
-          <label>服务器 <select id="poe-realm"><option value="global">国际服</option><option value="tw">台服</option><option value="cn" selected>国服</option></select></label>
-          <label>登录方式 <select id="poe-auth-kind"><option value="public">公开 profile</option><option value="cookie" selected>session cookie</option></select></label>
-          <label>账号 <input id="poe-account" type="text" autocomplete="off" /></label>
-          <label>角色 <input id="poe-character" type="text" autocomplete="off" /></label>
+        <div class="card">
+          <label>账号 <span class="hint">（可选；国服 `accountName`；不要贴 secret）</span><input id="poe-account" type="text" autocomplete="off" /></label>
+          <label>角色 <span class="hint">（或在下方选择）</span><input id="poe-character" type="text" autocomplete="off" /></label>
           <label>League <input id="poe-league" type="text" autocomplete="off" /></label>
-          <label>session secret / cookie <span class="hint">（国服 `POE_CN_COOKIE`/`POE_CN_SESSID` 等；本机 safeStorage 加密；不回显）</span><input id="poe-session-secret" type="password" autocomplete="off" /></label>
           <div class="row">
-            <button type="submit">登录</button>
+            <button id="poe-list-characters" type="button">读取角色列表</button>
             <button id="poe-logout" type="button">退出登录</button>
           </div>
-        </form>
-        <div class="row"><button id="poe-list-characters" type="button">读取角色列表</button></div>
+        </div>
         <fieldset id="poe-picker">
           <legend>选择服务器 / League / 角色 → 读取装备/天赋</legend>
           <label>服务器 <select id="poe-api-realm">

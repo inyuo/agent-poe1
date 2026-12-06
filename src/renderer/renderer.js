@@ -127,11 +127,9 @@
   }
 
   async function initPoeLogin() {
-    const form = document.getElementById('login-form');
     const logout = document.getElementById('poe-logout');
     const list = document.getElementById('poe-list-characters');
     const raw = document.getElementById('poe-get-raw-character');
-    const secretInput = document.getElementById('poe-session-secret');
     const cnBtn = document.getElementById('poe-open-cn-login');
     const checkBtn = document.getElementById('poe-check-data');
     if (cnBtn) cnBtn.addEventListener('click', openCnLogin);
@@ -139,18 +137,6 @@
       const el = document.getElementById('poe-check');
       try { const r = window.agentPoe1?.poe?.checkData ? await window.agentPoe1.poe.checkData() : { error: 'bridge missing' }; if (el) el.textContent = JSON.stringify(r, null, 2); }
       catch (e) { if (el) el.textContent = JSON.stringify({ error: String(e) }, null, 2); }
-    });
-
-    form?.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const input = {
-        realm: value('poe-realm') || 'cn',
-        authKind: value('poe-auth-kind') || 'cookie',
-        accountName: value('poe-account'), characterName: value('poe-character'), league: value('poe-league'),
-        sessionSecret: value('poe-session-secret'),
-      };
-      try { renderPoeStatus(await window.agentPoe1.poe.login(input)); if (secretInput) secretInput.value = ''; }
-      catch (e) { renderPoeStatus({ error: { message: String(e) } }); }
     });
 
     logout?.addEventListener('click', async () => { try { renderPoeStatus(await window.agentPoe1.poe.logout()); renderPoeOut({}); } catch (e) { renderPoeStatus({ error: { message: String(e) } }); } });
